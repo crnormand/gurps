@@ -728,8 +728,23 @@ export class GurpsActor extends Actor {
     // let found = this.items.filter(it => it.type === 'feature').find(it => it.name.match(new RegExp(advname, 'i')))
     // This code is for no Foundry items.
 
+    const matches = this.findAllAdvantages(advname)
+
+    return matches.length > 0 ? matches[0] : undefined
+
+    // const list = GURPS.flattenContainedList(this.system.ads)
+    // return list.find(it => it.name.match(new RegExp(advname, 'i')))
+  }
+
+  /**
+   * Finds all advantages matching the given regex.
+   *
+   * @param {string} advname - The name of the advantage to search for.
+   * @returns {string[]} An array of matching advantages.
+   */
+  findAllAdvantages(advname) {
     const list = GURPS.flattenContainedList(this.system.ads)
-    return list.find(it => it.name.match(new RegExp(advname, 'i')))
+    return list.filter(it => it.name.match(new RegExp(advname, 'i')))
   }
 
   findSkill(skillname) {
