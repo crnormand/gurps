@@ -2419,23 +2419,37 @@ export class GurpsActor extends Actor {
 
   getEquippedDefenseBonuses() {
     let defenses = { parry: {}, block: {}, dodge: {} }
+
+    // Search carried equipment for DB (Defense Bonus)
     const carried = this.system.equipment?.carried
 
     if (carried) {
       recurselist(carried, (item, _k, _d) => {
         if (item?.equipped) {
-          const match = item.notes.match(/\[(?<bonus>[+-]\d+)\s*DB\]/)
-          if (match) {
-            const bonus = parseInt(match.groups.bonus)
-            defenses.parry = { bonus: bonus }
-            defenses.block = { bonus: bonus }
-            defenses.dodge = { bonus: bonus }
-          }
+          applyDefenseBonus(item)
         }
       })
     }
 
+    // Search traits for DB (Defense Bonus)
+    const traits = this.system.ads
+    if (traits) {
+      recurselist(traits, (item, _k, _d) => {
+        applyDefenseBonus(item)
+      })
+    }
+
     return defenses
+
+    function applyDefenseBonus(item) {
+      const match = item.notes.match(/\[(?<bonus>[+-]\d+)\s*DB\]/)
+      if (match) {
+        const bonus = parseInt(match.groups.bonus)
+        defenses.parry = { bonus: bonus }
+        defenses.block = { bonus: bonus }
+        defenses.dodge = { bonus: bonus }
+      }
+    }
   }
 
   /**
