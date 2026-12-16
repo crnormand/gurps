@@ -518,7 +518,7 @@ function migrateActorSystem(
 
       const move: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>> = {
         _id: id,
-        mode: Object.hasOwn(legacyMoveModes, data.mode) ? legacyMoveModes[data.mode] : data.mode,
+        name: Object.hasOwn(legacyMoveModes, data.mode) ? legacyMoveModes[data.mode] : data.mode,
         basic: Number.isFinite(Number(data.basic)) ? Number(data.basic) : 0,
         enhanced: data.enhanced != null ? Number(data.enhanced) || 0 : null,
       }

@@ -91,14 +91,14 @@ class MoveModeEditorV2 extends HandlebarsApplicationMixin(Application)<MoveModeE
       ...superContext,
       modeChoices,
       moveModes: this.#actor.pseudoCollections.MoveMode.contents.map(move => {
-        const isCustom = this.#customModes.has(move._id) || !Object.hasOwn(modeChoices, move.mode)
+        const isCustom = this.#customModes.has(move._id) || !Object.hasOwn(modeChoices, move.name)
         const labelKey = move.modeLabelKey
 
         return {
           move,
           isCustom,
-          selectedMode: isCustom ? '' : move.mode,
-          modeValue: labelKey === move.mode ? move.mode : i18n.localize(labelKey),
+          selectedMode: isCustom ? '' : move.name,
+          modeValue: labelKey === move.name ? move.name : i18n.localize(labelKey),
         }
       }),
     }

@@ -39,7 +39,7 @@ class MoveModeV2 extends PseudoDocument<MoveSchema> {
   }
 
   get modeLabelKey(): string {
-    return moveModeLabelKey(this.mode)
+    return moveModeLabelKey(this.name)
   }
 }
 
@@ -48,8 +48,6 @@ class MoveModeV2 extends PseudoDocument<MoveSchema> {
 const moveSchema = () => {
   return {
     ...pseudoDocumentSchema(),
-    /* The name of this move mode */
-    mode: new fields.StringField({ required: true, nullable: false }),
     /* The "basic" value of this move mode, this is the normal move value for the mode. */
     basic: new fields.NumberField({ required: true, nullable: false, initial: 0 }),
     /* The enhanced move value for this move mode.*/
@@ -62,7 +60,7 @@ type MoveSchema = ReturnType<typeof moveSchema>
 function groundMoveForBasicMove(move: number): DataModel.CreateData<MoveSchema> {
   return {
     _id: foundry.utils.randomID(),
-    mode: MoveModes.Ground,
+    name: MoveModes.Ground,
     basic: move,
     enhanced: 0,
   }

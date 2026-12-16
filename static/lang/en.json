@@ -1879,7 +1879,7 @@
           "enhanced": {
             "label": "Enhanced"
           },
-          "mode": {
+          "name": {
             "label": "Move Type"
           }
         },

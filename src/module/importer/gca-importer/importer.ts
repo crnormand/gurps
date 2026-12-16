@@ -328,31 +328,31 @@ Portrait will not be imported.`
     this.output.swing = swing
 
     const modeWithSameName = (referenceMode: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>>) =>
-      this.actor && [...this.actor.system.moveV2.values()].find(mode => mode.mode === referenceMode.mode)
+      this.actor && [...this.actor.system.moveV2.values()].find(mode => mode.name === referenceMode.name)
     const modesAreEqual = (
       newMode: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>>,
       oldMode: MoveModeV2
     ): boolean =>
-      newMode.mode === oldMode.mode && newMode.basic === oldMode.basic && newMode.enhanced === oldMode.enhanced
+      newMode.name === oldMode.name && newMode.basic === oldMode.basic && newMode.enhanced === oldMode.enhanced
 
     // Import speeds for move modes(based on attributes in GGA)
     const groundMove: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>> = {
-      mode: MoveModes.Ground,
+      name: MoveModes.Ground,
       ...this.#importMoveType('Ground Move'),
     }
 
     const airMove: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>> = {
-      mode: MoveModes.Air,
+      name: MoveModes.Air,
       ...this.#importMoveType('Air Move'),
     }
 
     const waterMove: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>> = {
-      mode: MoveModes.Water,
+      name: MoveModes.Water,
       ...this.#importMoveType('Water Move'),
     }
 
     const spaceMove: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>> = {
-      mode: MoveModes.Space,
+      name: MoveModes.Space,
       ...this.#importMoveType('Space Move'),
     }
 

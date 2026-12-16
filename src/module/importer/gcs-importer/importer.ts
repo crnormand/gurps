@@ -744,12 +744,12 @@ Portrait will not be imported.`
 
   #importMiscValues() {
     const modeWithSameName = (referenceMode: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>>) =>
-      this.actor && [...this.actor.system.moveV2.values()].find(mode => mode.mode === referenceMode.mode)
+      this.actor && [...this.actor.system.moveV2.values()].find(mode => mode.name === referenceMode.name)
     const modesAreEqual = (
       newMode: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>>,
       oldMode: MoveModeV2
     ): boolean =>
-      newMode.mode === oldMode.mode && newMode.basic === oldMode.basic && newMode.enhanced === oldMode.enhanced
+      newMode.name === oldMode.name && newMode.basic === oldMode.basic && newMode.enhanced === oldMode.enhanced
 
     const groundMove = groundMoveForBasicMove(this.output.basicmove?.value ?? 5)
 

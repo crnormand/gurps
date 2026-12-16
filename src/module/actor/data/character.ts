@@ -873,7 +873,7 @@ class CharacterModel extends BaseActorModel<CharacterSchema> {
   }
 
   get currentflight(): number {
-    const flightmode = this.moveV2.find(mv => mv.mode === MoveModes.Air)
+    const flightmode = this.moveV2.find(mv => mv.name === MoveModes.Air)
 
     return flightmode?.basic ?? 0
   }

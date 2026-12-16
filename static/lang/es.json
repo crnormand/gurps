@@ -1879,7 +1879,7 @@
           "enhanced": {
             "label": "Mejorado"
           },
-          "mode": {
+          "name": {
             "label": "Tipo de Movimiento"
           }
         },

@@ -1878,7 +1878,7 @@
           "enhanced": {
             "label": "Aprimorado"
           },
-          "mode": {
+          "name": {
             "label": "Tipo de Deslocamento"
           }
         },

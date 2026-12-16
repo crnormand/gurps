@@ -34,15 +34,15 @@ describe('legacy actor movement migration', () => {
     const { moveV2, _currentMoveModeId } = source.system
 
     expect(Object.values(moveV2)).toMatchObject([
-      { mode: 'preset:ground', basic: 5 },
-      { mode: 'preset:air', basic: 12, enhanced: 20 },
-      { mode: 'preset:water', basic: 3 },
-      { mode: 'preset:space', basic: 9 },
-      { mode: 'preset:spiderClimb', basic: 4 },
-      { mode: 'air', basic: 2 },
-      { mode: 'Luft', basic: 1 },
+      { name: 'preset:ground', basic: 5 },
+      { name: 'preset:air', basic: 12, enhanced: 20 },
+      { name: 'preset:water', basic: 3 },
+      { name: 'preset:space', basic: 9 },
+      { name: 'preset:spiderClimb', basic: 4 },
+      { name: 'air', basic: 2 },
+      { name: 'Luft', basic: 1 },
     ])
-    expect(moveV2[_currentMoveModeId]).toMatchObject({ mode: 'preset:air' })
+    expect(moveV2[_currentMoveModeId]).toMatchObject({ name: 'preset:air' })
   })
 })
 

@@ -26,9 +26,9 @@ describe('CharacterModel', () => {
 
       Object.defineProperty(character, 'moveV2', {
         value: [
-          { mode: 'preset:ground', basic: 5 },
-          { mode: label, basic: 8 },
-          { mode: 'preset:air', basic: 12 },
+          { name: 'preset:ground', basic: 5 },
+          { name: label, basic: 8 },
+          { name: 'preset:air', basic: 12 },
         ],
       })
       const localize = vi.spyOn(game.i18n!, 'localize').mockReturnValue(label)

@@ -1878,7 +1878,7 @@
           "enhanced": {
             "label": "Verbessert"
           },
-          "mode": {
+          "name": {
             "label": "Bewegungsart"
           }
         },

@@ -2,12 +2,12 @@
 <tr class="move-entry" data-uuid="{{move.uuid}}" data-move-id="{{move._id}}">
   <td>
     <div class="form-fields move-mode-fields">
-      <select data-move-mode aria-label="{{localize 'GURPS.pseudo.moveMode.FIELDS.mode.label'}}">
+      <select data-move-mode aria-label="{{localize 'GURPS.pseudo.moveMode.FIELDS.name.label'}}">
         {{selectOptions @root.modeChoices selected=selectedMode localize=true}}
         <option value="" {{#if isCustom}}selected{{/if}}>{{localize 'GURPS.pseudo.moveMode.editor.custom'}}</option>
       </select>
       <input type="text"
-        data-move-mode-name="{{move.fieldPath}}.{{move._id}}.mode"
+        data-move-mode-name="{{move.fieldPath}}.{{move._id}}.name"
         value="{{modeValue}}"
         aria-label="{{localize 'GURPS.pseudo.moveMode.editor.customName'}}"
         {{#unless isCustom}}hidden{{/unless}}
@@ -47,7 +47,7 @@
   <table class="gcs-table gcs-move-mode-table">
     <thead>
       <tr>
-        <th>{{localize "GURPS.pseudo.moveMode.FIELDS.mode.label"}}</th>
+        <th>{{localize "GURPS.pseudo.moveMode.FIELDS.name.label"}}</th>
         <th>{{localize "GURPS.pseudo.moveMode.FIELDS.basic.label"}}</th>
         <th>{{localize "GURPS.pseudo.moveMode.FIELDS.enhanced.label"}}</th>
         <th><button type="button" data-action="createEmbedded" data-document-name="MoveMode"><i class="fa-solid fa-plus"></i></button></th>
