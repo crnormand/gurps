@@ -888,7 +888,7 @@ Portrait will not be imported.`
       difficulty: skill.type ?? '',
       relativelevel: `${skill.stepoff}${skill.step}`,
       importedLevel: skill.level ?? 0,
-      notes: baseSystem.notes + description ? `\n${description}` : '',
+      notes: [baseSystem.notes, description].filter(Boolean).join('\n'),
     }
 
     skill.getChildren(this.input.traits.skills)?.forEach((child: GCATrait) => this.#importSkill(child, _id))
@@ -952,7 +952,7 @@ Portrait will not be imported.`
       duration: spell.ref?.duration ?? '',
       resist: spellResist,
       casttime: spell.ref?.time ?? '',
-      notes: baseSystem.notes + description ? `\n${description}` : '',
+      notes: [baseSystem.notes, description].filter(Boolean).join('\n'),
     }
 
     spell.getChildren(this.input.traits.spells)?.forEach((child: GCATrait) => this.#importSpell(child, _id))
@@ -991,7 +991,7 @@ Portrait will not be imported.`
       categories: equipment.cat,
       uses: 0,
       maxuses: 0,
-      notes: baseSystem.notes + description ? `\n${description}` : '',
+      notes: [baseSystem.notes, description].filter(Boolean).join('\n'),
     }
 
     equipment.getChildren(this.input.traits.equipment)?.forEach((child: GCATrait) => this.#importEquipment(child, _id))
