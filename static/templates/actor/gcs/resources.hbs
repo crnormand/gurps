@@ -165,7 +165,25 @@
       <tfoot>
         <tr>
           <th colspan="5">
-            {{formGroup  systemFields._currentMoveModeId value=system._currentMoveModeId classes="flexrow" blank=false  choices=moveModeChoices localize=true}}
+            <div class="form-group">
+              <label for="{{@root.rootId}}-move-mode">
+                {{localize "GURPS.actor.character.FIELDS._currentMoveModeId.label"}}
+              </label>
+              <div class="form-fields">
+                {{#unless @root.isPlay}}
+                <button type="button" data-action="editMoveModes" title="{{localize 'GURPS.pseudo.moveMode.editor.open'}}">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                {{/unless}}
+                {{formInput systemFields._currentMoveModeId
+                  id=(concat @root.rootId "-move-mode")
+                  value=system._currentMoveModeId
+                  blank=false
+                  choices=moveModeChoices
+                  localize=true
+                }}
+              </div>
+            </div>
           </th>
         </tr>
       </tfoot>

@@ -1654,7 +1654,6 @@
       "moveAndAttackBulkPenaltyApplied": "Handlichkeits-Malus angewendet (Bewegen und Angreifen)",
       "moveAndAttackRangedBulk": "oder Handlichkeit der Waffe, je nachdem was schlechter ist",
       "onTargetAiming": "Auf Ziel",
-      "rollModifiers": "Rolltyp-Modifikatoren",
       "pdf": {
         "aim": "B364",
         "allOutAim": "PY77:25",
@@ -1697,6 +1696,7 @@
       "popup": "auf Treffer (Popup Angriff)",
       "rapidStrike": "auf Treffer (Schneller Schlag)",
       "riposte": "auf Angriff oder Verteidigung (Riposte)",
+      "rollModifiers": "Rolltyp-Modifikatoren",
       "shieldDB": "auf Verteidigung (Schild DB)",
       "telegraphic": "auf Treffer (Telegraphischer Angriff)"
     },
@@ -1747,15 +1747,6 @@
     "moveConstant": "{value} {unit}/sek ({reason})",
     "moveFull": "Volle",
     "moveHalf": "Halbe ({reason})",
-    "moveMode": "Modus",
-    "moveModeAir": "Luft",
-    "moveModeEditorTitle": "Bewegungsmodi für {name}",
-    "moveModeGround": "Boden",
-    "moveModeOther": "Andere...",
-    "moveModeSpace": "Weltraum",
-    "moveModeSpiderClimb": "Spinnen-Klettern",
-    "moveModeType": "Bewegungsart",
-    "moveModeWater": "Wasser",
     "moveNone": "Keine ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Schritt ({reason})",
@@ -1873,6 +1864,33 @@
           "label": "Typ"
         }
       },
+      "moveMode": {
+        "editor": {
+          "custom": "Benutzerdefiniert",
+          "customName": "Benutzerdefinierte Bewegungsart",
+          "open": "Bewegungsmodi bearbeiten",
+          "title": "Bewegungsmodi: {name}"
+        },
+        "FIELDS": {
+          "basic": {
+            "label": "Basis"
+          },
+          "enhanced": {
+            "label": "Verbessert"
+          },
+          "name": {
+            "label": "Bewegungsart"
+          }
+        },
+        "modes": {
+          "air": "Luft",
+          "ground": "Boden",
+          "space": "Weltraum",
+          "spiderClimb": "Spinnen-Klettern",
+          "water": "Wasser"
+        },
+        "selectorLabel": "Modus"
+      },
       "note": {
         "FIELDS": {
           "markdown": {
@@ -1932,6 +1950,7 @@
     "removedShockEffect": "Schockeffekt auf Ziel entfernt.",
     "removeItem": "Gegenstand entfernen",
     "removeproneEffect": "Liegend-Effekt vom Ziel entfernen.",
+    "repeatRoll": "Wiederholen",
     "reset": "Konfiguration löschen",
     "resolve": "Kläre",
     "resolveDamage": {
@@ -2002,7 +2021,6 @@
     "rollMadeBy": "Geschafft mit {margin}.",
     "rollMissedBy": "Verfehlt um {margin}.",
     "rollNewTarget": "Neues Ziel: ({target})",
-    "repeatRoll": "Wiederholen",
     "rollSuccess": "Erfolg!",
     "rollTotal": "Gewürfelt ({rolls}) = {rtotal}.",
     "rollVs": "Wurf gegen",
@@ -2284,6 +2302,9 @@
     "spells": "Zauber",
     "spellsTab": "Zaubersprüche",
     "spellTime": "Zauberzeit",
+    "splitDr": {
+      "otherDamageType": "Andere..."
+    },
     "splitDrValue": "SR-Wert",
     "splitQuantity": "Menge aufteilen",
     "spoken": "Gesprochen",

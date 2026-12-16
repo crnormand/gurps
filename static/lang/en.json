@@ -1655,7 +1655,6 @@
       "moveAndAttackBulkPenaltyApplied": "Bulk penalty applied (Move and Attack)",
       "moveAndAttackRangedBulk": "or Bulk of weapon, whichever is worse",
       "onTargetAiming": "On Target",
-      "rollModifiers": "Roll type modifiers",
       "pdf": {
         "aim": "B364",
         "allOutAim": "PY77:25",
@@ -1698,6 +1697,7 @@
       "popup": "to hit (Popup Attack)",
       "rapidStrike": "to hit (Rapid Strike)",
       "riposte": "to attack or defense (Riposte)",
+      "rollModifiers": "Roll type modifiers",
       "shieldDB": "to defense (Shield DB)",
       "telegraphic": "to hit (Telegraphic Attack)"
     },
@@ -1748,15 +1748,6 @@
     "moveConstant": "{value} {unit}/sec ({reason})",
     "moveFull": "Full",
     "moveHalf": "Half ({reason})",
-    "moveMode": "Mode",
-    "moveModeAir": "Air",
-    "moveModeEditorTitle": "Movement Modes for {name}",
-    "moveModeGround": "Ground",
-    "moveModeOther": "Other...",
-    "moveModeSpace": "Space",
-    "moveModeSpiderClimb": "Spider-Climb",
-    "moveModeType": "Move Type",
-    "moveModeWater": "Water",
     "moveNone": "None ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Step ({reason})",
@@ -1874,6 +1865,33 @@
           "label": "Type"
         }
       },
+      "moveMode": {
+        "editor": {
+          "custom": "Custom",
+          "customName": "Custom move type",
+          "open": "Edit Move Modes",
+          "title": "Movement Modes: {name}"
+        },
+        "FIELDS": {
+          "basic": {
+            "label": "Basic"
+          },
+          "enhanced": {
+            "label": "Enhanced"
+          },
+          "name": {
+            "label": "Move Type"
+          }
+        },
+        "modes": {
+          "air": "Air",
+          "ground": "Ground",
+          "space": "Space",
+          "spiderClimb": "Spider-Climb",
+          "water": "Water"
+        },
+        "selectorLabel": "Mode"
+      },
       "note": {
         "FIELDS": {
           "markdown": {
@@ -1933,6 +1951,7 @@
     "removedShockEffect": "Removed Shock effect on target.",
     "removeItem": "Remove Item",
     "removeproneEffect": "Remove Prone effect on target.",
+    "repeatRoll": "repeat",
     "reset": "Clear Configuration",
     "resolve": "Resolve",
     "resolveDamage": {
@@ -2003,7 +2022,6 @@
     "rollMadeBy": "Made it by {margin}.",
     "rollMissedBy": "Missed it by {margin}.",
     "rollNewTarget": "New Target: ({target})",
-    "repeatRoll": "repeat",
     "rollSuccess": "Success!",
     "rollTotal": "Rolled ({rolls}) = {rtotal}.",
     "rollVs": "Roll vs",
@@ -2285,6 +2303,9 @@
     "spells": "Spells",
     "spellsTab": "Spells",
     "spellTime": "Casting Time",
+    "splitDr": {
+      "otherDamageType": "Other..."
+    },
     "splitDrValue": "DR Value",
     "splitQuantity": "Split Quantity",
     "spoken": "Spoken",

@@ -26,13 +26,6 @@ function DamageModule() {
   return GURPS.modules.Damage
 }
 
-export const MoveModes = {
-  Ground: 'GURPS.moveModeGround',
-  Air: 'GURPS.moveModeAir',
-  Water: 'GURPS.moveModeWater',
-  Space: 'GURPS.moveModeSpace',
-}
-
 class GurpsActorV2<SubType extends Actor.SubType> extends Actor<SubType> {
   declare pseudoCollections: {
     [K in keyof PseudoDocumentConfig.Embeds['Actor']]: ModelCollection<PseudoDocumentConfig.Embeds['Actor'][K]>
@@ -1023,13 +1016,6 @@ class GurpsActorV2<SubType extends Actor.SubType> extends Actor<SubType> {
   }
 
   /* ---------------------------------------- */
-
-  /**
-   * NOTE: Both character and characterV2.
-   */
-  async setMoveDefault(value: string) {
-    return this.modelV2.setMoveDefault(value)
-  }
 
   /**
    * Both for new and legacy actors, add a new item to the actor.

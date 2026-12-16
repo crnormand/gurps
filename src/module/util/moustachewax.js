@@ -1,6 +1,5 @@
 'use strict'
 
-import { MoveModes } from '@module/actor/gurps-actor.js'
 import { Combat } from '@module/combat/index.js'
 import * as HitLocations from '@module/hitlocation/hitlocation.js'
 import { ImportSettings } from '@module/importer/index.js'
@@ -50,19 +49,6 @@ export default function () {
     }
 
     return outStr
-  })
-
-  /**
-   * move is a single entry of the form { mode: string, value: number }
-   * returns array of options.
-   */
-  Handlebars.registerHelper('moveOptions', function (move) {
-    let options = [MoveModes.Ground, MoveModes.Air, MoveModes.Water, MoveModes.Space]
-
-    if (options.includes(move.mode)) return options
-    options.push(move.mode)
-
-    return options
   })
 
   Handlebars.registerHelper('damageTypeOptions', function (type) {
