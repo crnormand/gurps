@@ -2,6 +2,8 @@
 
 ## Release 0.18.28
 
+This release makes some internal changes to support a new version of the Nordlond Bestiary.
+
 ==WARNING: There are a couple of experimental changes in this release: a new OTF Damage Parser and streamlined Hit Location import that tries to respect the data in the GCS file. Make sure you backup your world before updating.==
 
 ### Features
