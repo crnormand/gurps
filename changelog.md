@@ -1,5 +1,32 @@
 ### [Users Guide](https://bit.ly/2JaSlQd) for GURPS 4e Game Aid for Foundry VTT
 
+## Release 0.18.28
+
+==WARNING: There are a couple of experimental changes in this release: a new OTF Damage Parser and streamlined Hit Location import that tries to respect the data in the GCS file. Make sure you backup your world before updating.==
+
+### Features
+
+- Implement a new Damage Parser and a system setting to enable/disable it. (Grammar: `module/damage/damage-grammar.md`).
+- Reimplement Hit Location parsing during character import to be simpler and to respect the GCS body type data.
+- Append a dagger (†) symbol to usages of two-handed weapons -- to distinguish them from one-handed when the usages are the same. (E.g., "Bastard Sword (Swung)" (one-handed) vs. "Bastard Sword (Swung†)" (two-handed).
+- Add `system.equippedparryisunbalanced` flag when the primary parry usage for a character is unbalanced.
+- For any equipment or trait that has note text like `[+2 DB]`, set a system defensive bonus:
+  ```
+  system.defenses = {
+    parry: {
+      bonus: <value>
+    }
+    block: {
+      bonus: <value>
+    }
+    dodge: {
+      bonus: <value>
+    }
+  }
+  ```
+
+### Bugfixes
+
 ## Release 0.18.27 01-Nov-2026
 
 ### Bugfixes
