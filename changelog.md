@@ -1,6 +1,6 @@
 ### [Users Guide](https://bit.ly/2JaSlQd) for GURPS 4e Game Aid for Foundry VTT
 
-## Release 0.18.28
+## Release 0.18.28 16-Dec-2026
 
 This release makes some internal changes to support a new version of the Nordlond Bestiary.
 
