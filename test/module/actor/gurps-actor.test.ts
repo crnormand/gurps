@@ -4,14 +4,38 @@ import { v1_0_0 } from '@module/actor/migrations/v1_0_0.js'
 import { ActorType } from '@module/actor/types.js'
 import { parseItemKey } from '@util/object-utils.js'
 
-describe('item DR bonuses', () => {
-  it('applies location DR when an item also grants an attribute bonus', () => {
+describe('item bonuses during actor preparation', () => {
+  it('prepares attributes, DR, encumbrance, and defenses from mixed bonuses', () => {
+    const hitLocations = [
+      { where: 'Torso', importedDR: 0, drMod: 0, drCap: null },
+      { where: 'Skull', importedDR: 2, drMod: 0, drCap: null },
+    ]
     const system = Object.assign(new CharacterModel(), {
-      _globalBonuses: [{ type: 'attribute', attrkey: 'ST', mod: 1 }, { text: 'DR +2 Torso' }],
-      hitlocationsV2: [{ where: 'Torso' }, { where: 'Skull' }],
+      _globalBonuses: [{ type: 'attribute', attrkey: 'ST', mod: 1 }, { text: 'DR +2 Torso' }, { text: '[+1 DB]' }],
+      parent: { items: [], effects: [], pseudoCollections: { HitLocation: hitLocations }, getItemAttacks: () => [] },
+      hitlocationsV2: hitLocations,
+      attributes: { ST: { value: 10 } },
+      moveV2: { contents: [{ basic: 5 }] },
+      dodge: { value: 8 },
+      conditions: {},
+      additionalresources: { currentEncumbrance: 0 },
     })
 
-    expect(system['_drBonusesFromItems']).toEqual({ Torso: 2 })
+    vi.stubGlobal('GURPS', { ...GURPS, StatusEffect: { lookup: () => undefined } })
+
+    try {
+      system.prepareDerivedData()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+
+    expect(system.attributes.ST.value).toBe(11)
+    expect(hitLocations).toMatchObject([
+      { drItem: 2, _dr: 2 },
+      { drItem: 0, _dr: 2 },
+    ])
+    expect(system.encumbrance.map(level => level.weight)).toEqual([24, 48, 72, 144, 240])
+    expect(system.defenses).toEqual({ parry: { bonus: 1 }, block: { bonus: 1 }, dodge: { bonus: 1 } })
   })
 })
 

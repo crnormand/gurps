@@ -54,6 +54,8 @@ class MockTypeDataModel {
     return {}
   }
 
+  prepareDerivedData(): void {}
+
   static LOCALIZATION_PREFIXES: string[] = []
 }
 
