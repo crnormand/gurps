@@ -32,8 +32,6 @@ This document outlines the **182 unused CSS selectors** detected by PurgeCSS ana
 - `#bucket-container.force-left` - Legacy bucket positioning
 - `#modtooltipcenter`, `#modtooltipright`, `.modtooltipgroup` - Legacy modifier tooltip grid (deprecated UI)
 - `.standalonggurpslink` and hover/active states - Legacy link styling
-- `#token-hud .maneuver-content` - Legacy HUD maneuver positioning
-- `#token-hud .status-maneuvers` and related `.effect-control` - Legacy maneuver grid (deprecated HUD)
 - `.window-app .window-header .window-title .document-debug-link` - Debug mode only
 - `.debug-content` - Debug display
 - `.apply-damage-quick` - Legacy damage dialog utility

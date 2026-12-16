@@ -1,0 +1,13 @@
+<button type="button" class="control-icon" data-action="togglePalette" data-palette="maneuvers"
+        data-tooltip aria-label="{{localize 'GURPS.setManeuver'}}">
+  <img src="{{icon}}" alt="">
+</button>
+<div class="palette status-effects maneuvers" data-palette="maneuvers">
+  {{#each maneuvers as |maneuver|}}
+    <button type="button" class="effect-control {{#if maneuver.active}}active{{/if}}"
+            data-action="maneuver" data-maneuver-id="{{maneuver.id}}"
+            aria-pressed="{{maneuver.active}}" aria-label="{{maneuver.title}}" data-tooltip>
+      <img src="{{maneuver.src}}" alt="">
+    </button>
+  {{/each}}
+</div>
