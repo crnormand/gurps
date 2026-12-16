@@ -2267,7 +2267,7 @@ export class ActorImporter {
             m.mode = w.usage || ''
 
             if (requiresTwoHands(w.strength)) {
-              m.mode += ' [2-Handed]'
+              m.mode += '†'
             }
 
             m.import = w.calc?.level?.toString() || '0'
