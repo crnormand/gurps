@@ -75,6 +75,7 @@ export namespace GurpsActorModernSheet {
   /* ---------------------------------------- */
 
   export interface RenderContext extends GurpsBaseActorSheet.RenderContext {
+    isPlay: boolean
     system: Actor.SystemOfType<Type>
     effects: ActiveEffect[]
     skillCount: number
@@ -189,6 +190,7 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
 
     const context: GurpsActorModernSheet.RenderContext = {
       ...baseContext,
+      isPlay: this.isPlayMode,
       actor: this.actor,
       system: actorSystem,
       effects,

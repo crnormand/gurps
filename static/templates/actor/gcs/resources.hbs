@@ -170,9 +170,11 @@
                 {{localize "GURPS.actor.character.FIELDS._currentMoveModeId.label"}}
               </label>
               <div class="form-fields">
+                {{#unless @root.isPlay}}
                 <button type="button" data-action="editMoveModes" title="{{localize 'GURPS.moveModeEditor.open'}}">
                   <i class="fa-solid fa-pen-to-square"></i>
                 </button>
+                {{/unless}}
                 {{formInput systemFields._currentMoveModeId
                   value=system._currentMoveModeId
                   blank=false

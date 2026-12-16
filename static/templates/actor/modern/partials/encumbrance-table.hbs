@@ -69,7 +69,9 @@
           {{/each}}
         </div>
       </div>
+      {{#unless @root.isPlay}}
       <button type='button' class='ms-btn' data-action='editMoveModes' title='{{localize "GURPS.moveModeEditor.open"}}'><i class='fas fa-pen-to-square'></i></button>
+      {{/unless}}
     </div>
   </div>
 </div>
