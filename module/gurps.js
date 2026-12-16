@@ -2145,6 +2145,16 @@ if (!globalThis.GURPS) {
       AddImportEquipmentButton(html)
     })
 
+    Hooks.on('renderGamePause', (_app, html) => {
+      const image = html.querySelector('img')
+      image.src =
+        game.i18n.lang === 'pt-BR' ? 'systems/gurps/assets/gurps4e-br.webp' : 'systems/gurps/assets/gurps4e.webp'
+      image.style.width = '150px'
+      image.style.height = '50px'
+      image.style.opacity = '0.6'
+      image.classList.replace('fa-spin', 'fa-beat')
+    })
+
     Hooks.on('renderChatLog', (app, html, data) => {
       let selector = '.chat-scroll'
 
@@ -2219,19 +2229,6 @@ if (!globalThis.GURPS) {
   })
 
   Hooks.once('ready', async function () {
-    let src = game.i18n.lang == 'pt_br' ? 'systems/gurps/assets/gurps4e-br.webp' : 'systems/gurps/assets/gurps4e.webp'
-
-    const pauseDiv = document.querySelector('#pause')
-    updatePauseImage(document.querySelector('#pause img'), src)
-
-    const observer = new MutationObserver(() => {
-      if (pauseDiv?.classList.contains('paused')) {
-        updatePauseImage(document.querySelector('#pause img'), src)
-      }
-    })
-
-    if (pauseDiv) observer.observe(pauseDiv, { attributes: true, attributeFilter: ['class'] })
-
     const currentVersion = SemanticVersion.fromString(game.system.version)
     const previousVersion = SemanticVersion.fromString(
       game.settings.get(Settings.SYSTEM_NAME, Settings.SETTING_MIGRATION_VERSION) ?? '0.0.1'
@@ -2576,15 +2573,4 @@ const showGURPSCopyright = function () {
     // @ts-ignore
     whisper: [game.user],
   })
-}
-
-function updatePauseImage(pauseImage, src) {
-  if (!pauseImage) return
-
-  pauseImage.src = src
-  pauseImage.style.width = '150px'
-  pauseImage.style.height = '50px'
-  pauseImage.style.opacity = '0.6'
-  pauseImage.classList.remove('fa-spin')
-  pauseImage.classList.add('fa-beat')
 }

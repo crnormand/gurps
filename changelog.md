@@ -29,6 +29,8 @@ This release makes some internal changes to support a new version of the Nordlon
 
 ### Bugfixes
 
+- The animated GURPS logo stays on the pause banner after unpausing and pausing again. \#3012
+
 ## Release 0.18.27 01-Nov-2026
 
 ### Bugfixes
