@@ -21,6 +21,10 @@ body {
 }
 
 .application.gcs-app {
+  :is(a.button, button) {
+    transition: none;
+  }
+
   .window-header {
     @include gcs.header;
   }
