@@ -17,7 +17,7 @@ export class StatusEffect {
   _initialize() {
     this._registerSetting()
 
-    GURPS.SavedStatusEffects = CONFIG.statusEffects
+    GURPS.SavedStatusEffects = CONFIG.statusEffects.slice()
     GURPS.StatusEffectStanding = 'standing'
     GURPS.StatusEffectStandingLabel = 'GURPS.status.Standing'
 
@@ -39,8 +39,9 @@ export class StatusEffect {
     // Hack to add back in 'dead' status (to allow dead icon to show on token)
     this._statusEffects['dead'] = { id: 'dead', name: 'EFFECT.StatusDead', img: 'icons/svg/skull.svg' }
 
-    // replace standard effects
-    CONFIG.statusEffects = this.effects()
+    // Preserve Foundry's registry, which indexes entries by ID as well as by position.
+    CONFIG.statusEffects.length = 0
+    CONFIG.statusEffects.push(...this.effects())
   }
 
   _registerSetting() {
