@@ -1748,7 +1748,6 @@
     "moveConstant": "{value} {unit}/sec ({reason})",
     "moveFull": "Full",
     "moveHalf": "Half ({reason})",
-    "moveModeOther": "Other...",
     "moveNone": "None ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Step ({reason})",
@@ -2304,6 +2303,9 @@
     "spells": "Spells",
     "spellsTab": "Spells",
     "spellTime": "Casting Time",
+    "splitDr": {
+      "otherDamageType": "Other..."
+    },
     "splitDrValue": "DR Value",
     "splitQuantity": "Split Quantity",
     "spoken": "Spoken",

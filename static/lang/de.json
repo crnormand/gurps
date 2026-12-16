@@ -1747,7 +1747,6 @@
     "moveConstant": "{value} {unit}/sek ({reason})",
     "moveFull": "Volle",
     "moveHalf": "Halbe ({reason})",
-    "moveModeOther": "Andere...",
     "moveNone": "Keine ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Schritt ({reason})",
@@ -2303,6 +2302,9 @@
     "spells": "Zauber",
     "spellsTab": "Zaubersprüche",
     "spellTime": "Zauberzeit",
+    "splitDr": {
+      "otherDamageType": "Andere..."
+    },
     "splitDrValue": "SR-Wert",
     "splitQuantity": "Menge aufteilen",
     "spoken": "Gesprochen",

@@ -1747,7 +1747,6 @@
     "moveConstant": "{value} {unit}/сек ({reason})",
     "moveFull": "Полный",
     "moveHalf": "Половина ({reason})",
-    "moveModeOther": "Другое...",
     "moveNone": "Нет ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Шаг ({reason})",
@@ -2303,6 +2302,9 @@
     "spells": "Заклинания",
     "spellsTab": "Заклинания",
     "spellTime": "Время",
+    "splitDr": {
+      "otherDamageType": "Другое..."
+    },
     "splitDrValue": "Значение СП",
     "splitQuantity": "Разделить количество",
     "spoken": "Устный",
