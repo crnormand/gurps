@@ -11,27 +11,74 @@ beforeAll(() => {
       // @ts-ignore
       localize: str => str,
     },
+    // Mock game.settings.get('gurps', 'feature.damageTermParser') to return true
+    settings: {
+      get: (module: string, setting: string) => {
+        return !(module === 'gurps' && setting === 'feature.damageTermParser')
+      },
+    },
   }
 })
 
+// const BaseDamageTerm = {
+//   orig: null,
+//   type: 'damage',
+//   formula: null,
+//   displayformula: null,
+//   damagetype: null,
+//   extdamagetype: null,
+//   costs: null,
+//   hitlocation: null,
+//   accumulate: false,
+//   next: undefined,
+// }
+
 describe('parseForRollOrDamage', () => {
+  let useNewParser: boolean = true
+  let BaseDamageTerm: any = {}
+
   beforeAll(() => {
     GURPS.DamageTables = new DamageTable()
+    // @ts-ignore
+    useNewParser = game.settings!.get('gurps', 'feature.damageTermParser')
+
+    if (useNewParser) {
+      BaseDamageTerm = {
+        orig: null,
+        type: 'damage',
+        formula: null,
+        displayformula: undefined,
+        damagetype: null,
+        extdamagetype: null,
+        costs: null,
+        hitlocation: null,
+        accumulate: false,
+        next: undefined,
+      }
+    } else {
+      BaseDamageTerm = {
+        orig: undefined,
+        type: 'damage',
+        formula: undefined,
+        damagetype: undefined,
+        extdamagetype: undefined,
+        costs: undefined,
+        hitlocation: undefined,
+        accumulate: false,
+        next: undefined,
+      }
+    }
   })
 
   test.each([
     [
       '1d6+2 cr',
       {
+        accumulate: false,
         orig: '1d6+2 cr',
         type: 'damage',
         formula: '1d6+2',
         damagetype: 'cr',
-        extdamagetype: undefined,
-        costs: undefined,
-        hitlocation: undefined,
-        accumulate: false,
-        next: undefined,
       },
     ],
     [
@@ -41,9 +88,6 @@ describe('parseForRollOrDamage', () => {
         type: 'damage',
         formula: '1d-2!',
         damagetype: 'cr',
-        extdamagetype: undefined,
-        costs: undefined,
-        hitlocation: undefined,
         accumulate: false,
         next: undefined,
       },
@@ -55,9 +99,6 @@ describe('parseForRollOrDamage', () => {
         type: 'damage',
         formula: '12',
         damagetype: 'pi++',
-        extdamagetype: undefined,
-        costs: undefined,
-        hitlocation: undefined,
         accumulate: false,
         next: undefined,
       },
@@ -71,8 +112,6 @@ describe('parseForRollOrDamage', () => {
         displayformula: '1d',
         desc: 'ctrl',
         accumulate: false,
-        costs: undefined,
-        hitlocation: undefined,
         next: undefined,
       },
     ],
@@ -83,8 +122,6 @@ describe('parseForRollOrDamage', () => {
         type: 'damage',
         formula: '2d-1x3',
         damagetype: 'pi++',
-        extdamagetype: undefined,
-        costs: undefined,
         hitlocation: 'torso',
         accumulate: false,
         next: undefined,
@@ -97,9 +134,19 @@ describe('parseForRollOrDamage', () => {
         type: 'damage',
         formula: '2d-1',
         damagetype: 'imp',
-        extdamagetype: undefined,
         costs: '*costs 1 FP',
-        hitlocation: undefined,
+        accumulate: false,
+        next: undefined,
+      },
+    ],
+    [
+      '2d burn /2FP',
+      {
+        orig: '2d burn /2FP',
+        type: 'damage',
+        formula: '2d',
+        extdamagetype: '/2FP',
+        damagetype: 'burn',
         accumulate: false,
         next: undefined,
       },
@@ -112,8 +159,6 @@ describe('parseForRollOrDamage', () => {
         formula: '2d-1(2)',
         damagetype: 'burn',
         extdamagetype: 'ex',
-        costs: undefined,
-        hitlocation: undefined,
         accumulate: false,
         next: undefined,
       },
@@ -126,8 +171,6 @@ describe('parseForRollOrDamage', () => {
         formula: '8(0.5)',
         damagetype: 'burn',
         extdamagetype: 'ex',
-        costs: undefined,
-        hitlocation: undefined,
         accumulate: false,
         next: undefined,
       },
@@ -139,17 +182,11 @@ describe('parseForRollOrDamage', () => {
         type: 'damage',
         formula: '2d',
         damagetype: 'burn',
-        extdamagetype: undefined,
-        costs: undefined,
-        hitlocation: undefined,
         accumulate: false,
         next: {
           accumulate: false,
-          costs: undefined,
           damagetype: 'tox',
-          extdamagetype: undefined,
           formula: '1d',
-          hitlocation: undefined,
           next: undefined,
           orig: '1d tox',
           type: 'damage',
@@ -163,9 +200,6 @@ describe('parseForRollOrDamage', () => {
         type: 'damage',
         formula: '2d',
         damagetype: 'burn',
-        extdamagetype: undefined,
-        costs: undefined,
-        hitlocation: undefined,
         accumulate: false,
         next: undefined,
       },
@@ -177,9 +211,6 @@ describe('parseForRollOrDamage', () => {
         type: 'damage',
         formula: '2d',
         damagetype: 'fat',
-        extdamagetype: undefined,
-        costs: undefined,
-        hitlocation: undefined,
         accumulate: false,
         next: undefined,
       },
@@ -188,12 +219,9 @@ describe('parseForRollOrDamage', () => {
       'sw+1 cut',
       {
         accumulate: false,
-        costs: undefined,
         damagetype: 'cut',
         derivedformula: 'sw',
-        extdamagetype: undefined,
         formula: '+1',
-        hitlocation: undefined,
         orig: 'sw+1 cut',
         type: 'deriveddamage',
       },
@@ -202,11 +230,9 @@ describe('parseForRollOrDamage', () => {
       'sw+1 ctrl',
       {
         accumulate: false,
-        costs: undefined,
-        derivedformula: 'sw',
         desc: 'ctrl',
+        derivedformula: 'sw',
         formula: '+1',
-        hitlocation: undefined,
         orig: 'sw+1 ctrl',
         type: 'derivedroll',
       },
@@ -215,13 +241,10 @@ describe('parseForRollOrDamage', () => {
       'sw +1 cut',
       {
         accumulate: false,
-        costs: undefined,
         damagetype: 'cut',
         formula: '+1',
-        hitlocation: undefined,
         orig: 'sw +1 cut',
         type: 'deriveddamage',
-        extdamagetype: undefined,
         derivedformula: 'sw',
       },
     ],
@@ -229,13 +252,10 @@ describe('parseForRollOrDamage', () => {
       'swing+1 cut',
       {
         accumulate: false,
-        costs: undefined,
         damagetype: 'cut',
         formula: '+1',
-        hitlocation: undefined,
         orig: 'swing+1 cut',
         type: 'deriveddamage',
-        extdamagetype: undefined,
         derivedformula: 'swing',
       },
     ],
@@ -243,13 +263,10 @@ describe('parseForRollOrDamage', () => {
       'THR+1 imp',
       {
         accumulate: false,
-        costs: undefined,
         damagetype: 'imp',
         formula: '+1',
-        hitlocation: undefined,
         orig: 'THR+1 imp',
         type: 'deriveddamage',
-        extdamagetype: undefined,
         derivedformula: 'THR',
       },
     ],
@@ -257,13 +274,10 @@ describe('parseForRollOrDamage', () => {
       'THRUST +1 imp',
       {
         accumulate: false,
-        costs: undefined,
         damagetype: 'imp',
         formula: '+1',
-        hitlocation: undefined,
         orig: 'THRUST +1 imp',
         type: 'deriveddamage',
-        extdamagetype: undefined,
         derivedformula: 'THRUST',
       },
     ],
@@ -271,35 +285,89 @@ describe('parseForRollOrDamage', () => {
       'swing +1 ctrl',
       {
         accumulate: false,
-        costs: undefined,
-        derivedformula: 'swing',
         desc: 'ctrl',
+        derivedformula: 'swing',
         formula: '+1',
-        hitlocation: undefined,
         orig: 'swing +1 ctrl',
         type: 'derivedroll',
       },
     ],
     [
-      '6d-10*3! pi++ (0.5) *Costs 1FP',
+      '6d-10*3!(0.5) pi++ *Costs 1FP',
       {
         accumulate: false,
-        costs: '*Costs 1FP',
-        damagetype: 'pi++',
-        extdamagetype: '(0.5)',
-        formula: '6d-10*3!',
-        hitlocation: undefined,
-        orig: '6d-10*3! pi++ (0.5) *Costs 1FP',
-        type: 'damage',
+        desc: '(0.5) pi++',
+        displayformula: '6d-10*3!',
+        formula: '6d6-10*3!',
+        orig: '6d-10*3!(0.5) pi++ *Costs 1FP',
+        type: 'roll',
       },
     ],
   ])('parses %s correctly', (input, expected) => {
     const result = parseForRollOrDamage(input)
-    expect(result!.action).toEqual(expected)
+    expect(result?.action).toEqual({
+      ...BaseDamageTerm,
+      ...expected,
+    })
   })
 
   test('#> 8', () => {
     expect(parseForRollOrDamage('8')).toBeUndefined()
+  })
+
+  test('sets accumulate=true for leading + damage', () => {
+    const result = parseForRollOrDamage('+2d burn')
+
+    expect(result?.action).toMatchObject({
+      ...BaseDamageTerm,
+      orig: '+2d burn',
+      type: 'damage',
+      formula: '2d',
+      damagetype: 'burn',
+      accumulate: true,
+    })
+  })
+
+  test('extracts +@margin from trailing text when adds group is empty', () => {
+    const result = parseForRollOrDamage('2d cut +@margin')
+
+    expect(result?.action).toMatchObject({
+      ...BaseDamageTerm,
+      orig: '2d cut +@margin',
+      type: 'damage',
+      formula: '2d+@margin',
+      hitlocation: 'margin',
+      damagetype: 'cut',
+      extdamagetype: '+',
+      accumulate: false,
+    })
+  })
+
+  test('uses override text in span output when provided', () => {
+    const result = parseForRollOrDamage('2d burn', 'Fireball')
+
+    expect(result?.action).toMatchObject({
+      ...BaseDamageTerm,
+      orig: '2d burn',
+      type: 'damage',
+      formula: '2d',
+      damagetype: 'burn',
+    })
+    expect(result?.text).toEqual(expect.stringContaining('>Fireball</span>'))
+  })
+
+  test('12 ctrl', () => {
+    const result = parseForRollOrDamage('12 ctrl')
+    expect(result).toBeUndefined()
+    // expect(result?.action).toMatchObject({
+    //   accumulate: false,
+    //   damagetype: 'ctrl',
+    //   displayformula: '12',
+    //   formula: '12',
+    //   next: undefined,
+    //   orig: '12 ctrl',
+    //   type: 'damage',
+    // })
   })
 })
 

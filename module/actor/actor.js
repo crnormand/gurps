@@ -728,8 +728,23 @@ export class GurpsActor extends Actor {
     // let found = this.items.filter(it => it.type === 'feature').find(it => it.name.match(new RegExp(advname, 'i')))
     // This code is for no Foundry items.
 
+    const matches = this.findAllAdvantages(advname)
+
+    return matches.length > 0 ? matches[0] : undefined
+
+    // const list = GURPS.flattenContainedList(this.system.ads)
+    // return list.find(it => it.name.match(new RegExp(advname, 'i')))
+  }
+
+  /**
+   * Finds all advantages matching the given regex.
+   *
+   * @param {string} advname - The name of the advantage to search for.
+   * @returns {string[]} An array of matching advantages.
+   */
+  findAllAdvantages(advname) {
     const list = GURPS.flattenContainedList(this.system.ads)
-    return list.find(it => it.name.match(new RegExp(advname, 'i')))
+    return list.filter(it => it.name.match(new RegExp(advname, 'i')))
   }
 
   findSkill(skillname) {
@@ -2394,6 +2409,7 @@ export class GurpsActor extends Actor {
   getEquippedParry() {
     let [txt, val] = this.getEquipped('parry')
     this.system.equippedparryisfencing = !!txt && /f$/i.test(txt)
+    this.system.equippedparryisunbalanced = !!txt && /u$/i.test(txt)
     return val
   }
 
@@ -2403,23 +2419,37 @@ export class GurpsActor extends Actor {
 
   getEquippedDefenseBonuses() {
     let defenses = { parry: {}, block: {}, dodge: {} }
+
+    // Search carried equipment for DB (Defense Bonus)
     const carried = this.system.equipment?.carried
 
     if (carried) {
       recurselist(carried, (item, _k, _d) => {
         if (item?.equipped) {
-          const match = item.notes.match(/\[(?<bonus>[+-]\d+)\s*DB\]/)
-          if (match) {
-            const bonus = parseInt(match.groups.bonus)
-            defenses.parry = { bonus: bonus }
-            defenses.block = { bonus: bonus }
-            defenses.dodge = { bonus: bonus }
-          }
+          applyDefenseBonus(item)
         }
       })
     }
 
+    // Search traits for DB (Defense Bonus)
+    const traits = this.system.ads
+    if (traits) {
+      recurselist(traits, (item, _k, _d) => {
+        applyDefenseBonus(item)
+      })
+    }
+
     return defenses
+
+    function applyDefenseBonus(item) {
+      const match = item.notes.match(/\[(?<bonus>[+-]\d+)\s*DB\]/)
+      if (match) {
+        const bonus = parseInt(match.groups.bonus)
+        defenses.parry = { bonus: bonus }
+        defenses.block = { bonus: bonus }
+        defenses.dodge = { bonus: bonus }
+      }
+    }
   }
 
   /**
@@ -3722,5 +3752,34 @@ export class GurpsActor extends Actor {
         }
     }
     return result
+  }
+
+  async addMoveMode(mode, basic, enhanced, default_ = false) {
+    // this.system.move is an object where the keys are "stringified" indices (e.g., "0000", "0001", "0002") and the values
+    // are objects with properties: mode, value, enhanced, default.
+    const modes = objectToArray(this.system.move)
+
+    // if default_ is true, set all other modes' default to false
+    if (default_) {
+      for (const m of modes) {
+        m.default = false
+      }
+    }
+
+    // If the mode already exists, update its value and enhancedMoveValue.
+    const existingMode = modes.find(m => m.mode === mode)
+    if (existingMode) {
+      existingMode.basic = basic
+      existingMode.enhanced = enhanced
+      existingMode.default = default_
+    } else {
+      // If the mode doesn't exist, add a new entry.
+      modes.push({ mode, basic, enhanced, default: default_ })
+    }
+
+    // Convert the array back to an object with stringified indices.
+    const updatedModes = arrayToObject(modes, 5)
+
+    await this.update({ 'system.move': updatedModes })
   }
 }
