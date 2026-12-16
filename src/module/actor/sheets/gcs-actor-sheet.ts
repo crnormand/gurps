@@ -91,7 +91,7 @@ namespace GurpsActorGcsSheet {
 
   /* ---------------------------------------- */
 
-  export interface RenderContext extends ActorSheet.RenderContext {
+  export interface RenderContext extends GurpsBaseActorSheet.RenderContext {
     isPlay: boolean
     actor: Actor.OfType<Type>
     system: Actor.SystemOfType<Type>

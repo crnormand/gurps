@@ -928,6 +928,8 @@
     "edit": "Editar",
     "editorAddItem": "Agregar {name} al final",
     "effect": {
+      "actions": "Acciones para {name}",
+      "enable": "Habilitar",
       "listTitle": "Efectos Activos para {name}"
     },
     "effectConfig": "Configuración de Efecto Activo",

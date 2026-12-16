@@ -33,8 +33,6 @@
 }
 
 .ms-effect-tag {
-  display: inline-flex;
-  align-items: center;
   gap: var(--ms-space-2);
   padding: var(--ms-space-1) var(--ms-space-4);
   border-radius: var(--ms-radius-pill);
@@ -49,74 +47,5 @@
     background: var(--ms-disadvantage-bg);
     color: var(--ms-disadvantage);
     border: 1px solid var(--ms-disadvantage);
-  }
-
-  &.ms-effect-disabled {
-    opacity: 0.5;
-    text-decoration: line-through;
-  }
-
-  .ms-tag-text {
-    cursor: pointer;
-  }
-}
-
-.ms-effect-icon {
-  display: block;
-  width: 14px;
-  height: 14px;
-  border-radius: 2px;
-  object-fit: cover;
-}
-
-.ms-effect-icon-wrapper {
-  position: relative;
-  display: grid;
-  flex: 0 0 14px;
-  width: 14px;
-  height: 14px;
-  place-items: center;
-}
-
-.ms-effect-delete {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  font-size: var(--ms-font-xs);
-  line-height: 1;
-
-  i {
-    margin: 0;
-  }
-}
-
-.ms-effect-delete {
-  position: absolute;
-  inset: 0;
-
-  &:hover {
-    color: var(--ms-disadvantage);
-  }
-}
-
-.ms-effect-tag:hover {
-  .ms-effect-icon {
-    display: none;
-  }
-
-  .ms-effect-delete {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: unset;
   }
 }

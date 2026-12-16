@@ -93,12 +93,6 @@
             <span>{{system.conditions.actions.maxBlocks}}</span>
           </div>
         </div>
-        <div class="form-group">
-          <label>{{localize "GURPS.activeEffects"}}</label>
-          <div class="form-fields">
-            <span>{{status.blocksPerTurn}}</span>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -206,6 +200,24 @@
         {{/each}}
       </tbody>
     </table>
+    </div>
+  </div>
+  <div class="gcs-active-effects gcs-section">
+    <div class="gcs-section-header">{{localize "GURPS.activeEffects"}}</div>
+    <div class="gcs-section-content">
+      {{#each effects}}
+        {{> actor.partials.effect-chip effect=this variant="gcs-effect-tag gcs-control" editable=@root.editable}}
+      {{/each}}
+      {{#if editable}}
+        <button
+          type="button"
+          data-action="addEffect"
+          title="{{localize 'GURPS.effectPicker.title'}}"
+          aria-label="{{localize 'GURPS.effectPicker.title'}}"
+        >
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        </button>
+      {{/if}}
     </div>
   </div>
 </section>

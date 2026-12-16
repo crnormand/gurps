@@ -1,3 +1,13 @@
+export const isPostureOrManeuver = (effect: ActiveEffect): boolean => {
+  const flags = effect.flags.gurps
+
+  return (
+    flags?.effect?.type === 'posture' || flags?.statusId === 'maneuver' || effect.statuses?.has('maneuver') === true
+  )
+}
+
+/* ---------------------------------------- */
+
 export class GurpsActiveEffect<SubType extends ActiveEffect.SubType> extends ActiveEffect<SubType> {
   /**
    * On Actor.applyEffect: Applies only to changes that have mode: 'custom'.
@@ -42,6 +52,7 @@ export class GurpsActiveEffect<SubType extends ActiveEffect.SubType> extends Act
 
     if (Array.isArray(changes)) {
       const modifierKeys = this.allUserModKeys
+
       for (const change of changes as ActiveEffect.ChangeData[]) {
         if (change.key && modifierKeys.includes(change.key) && typeof change.value === 'string') {
           if (!change.value.includes(effectIdTag)) {

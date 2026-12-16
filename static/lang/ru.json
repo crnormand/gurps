@@ -928,6 +928,8 @@
     "edit": "Редактировать",
     "editorAddItem": "Добавить {name} в конец",
     "effect": {
+      "actions": "Действия для {name}",
+      "enable": "Включить",
       "listTitle": "Активные эффекты для {name}"
     },
     "effectConfig": "Конфигурация активного эффекта",

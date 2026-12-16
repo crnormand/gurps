@@ -50,6 +50,7 @@ function registerPartials(): void {
     'templates/actor/modern/partials/row-actions.hbs',
     'templates/actor/modern/partials/row-notes.hbs',
     'templates/actor/modern/partials/section-header.hbs',
+    'templates/actor/partials/effect-chip.hbs',
     'templates/actor/partials/resource-tracker.hbs',
     'templates/common/partials/tab-navigation.hbs',
     'templates/item/partials/details-base.hbs',

@@ -57,21 +57,18 @@
   <div class='ms-status-item'>
     <span>{{localize 'GURPS.conditionsCombatMove'}}: <strong>{{system.conditions.move}}</strong></span>
   </div>
-  {{!-- ACTIVE EFFECTS TAGS (enabled only) --}}
   {{#each effects}}
-  {{#unless this.disabled}}
-  <span class='ms-effect-tag {{effectTagClass this}}' data-effect-id='{{this.id}}' title='{{this.name}}'>
-    <span class='ms-effect-icon-wrapper'>
-      {{#if this.img}}<img src='{{this.img}}' class='ms-effect-icon' />{{/if}}
-      <button class='ms-effect-delete' data-action='deleteEmbedded' data-uuid='{{this.uuid}}' title='{{localize "DOCUMENT.Delete" type=(localize "DOCUMENT.ActiveEffect")}}'>
-        <i class='fa-solid fa-trash'></i>
-      </button>
-    </span>
-    <span class='ms-tag-text'>{{this.name}}</span>
-  </span>
-  {{/unless}}
+    {{> actor.partials.effect-chip effect=this variant="ms-effect-tag" tagClass=(effectTagClass this) editable=@root.editable}}
   {{/each}}
-  <button type='button' class='ms-effect-add' data-action='addEffect' title='{{localize "DOCUMENT.New" type=(localize "DOCUMENT.ActiveEffect")}}'>
-    <i class='fa-solid fa-plus'></i>
-  </button>
+  {{#if editable}}
+    <button
+      type='button'
+      class='ms-effect-add'
+      data-action='addEffect'
+      title='{{localize "GURPS.effectPicker.title"}}'
+      aria-label='{{localize "GURPS.effectPicker.title"}}'
+    >
+      <i class='fa-solid fa-plus' aria-hidden='true'></i>
+    </button>
+  {{/if}}
 </div>

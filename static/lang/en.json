@@ -929,6 +929,8 @@
     "edit": "Edit",
     "editorAddItem": "Add {name} at the end",
     "effect": {
+      "actions": "Actions for {name}",
+      "enable": "Enable",
       "listTitle": "Active Effects for {name}"
     },
     "effectConfig": "Active Effect Configuration",

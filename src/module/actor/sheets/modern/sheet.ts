@@ -35,7 +35,6 @@ import {
   bindPointsEdit,
   bindSecondaryStatsEdit,
 } from './inline-edit-handler.js'
-import { isPostureOrManeuver } from './utils/effect.js'
 
 /* ---------------------------------------- */
 
@@ -76,7 +75,6 @@ export namespace GurpsActorModernSheet {
   export interface RenderContext extends GurpsBaseActorSheet.RenderContext {
     isPlay: boolean
     system: Actor.SystemOfType<Type>
-    effects: ActiveEffect[]
     skillCount: number
     traitCount: number
     meleeCount: number
@@ -182,8 +180,6 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
     const baseContext = await super._prepareContext(options)
     const actorSystem = this.actor.system as Actor.SystemOfType<GurpsActorModernSheet.Type>
 
-    const effects = this.actor.effects.contents.filter(effect => !isPostureOrManeuver(effect))
-
     const itemSections = this._prepareItemSections()
 
     const context: GurpsActorModernSheet.RenderContext = {
@@ -191,7 +187,6 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
       isPlay: this.isPlayMode,
       actor: this.actor,
       system: actorSystem,
-      effects,
       itemSections,
       notes: this.actor.getEmbeddedCollection('Note').contents.map(note => note.toDisplayItem()),
       meleeCount: actorSystem?.meleeV2.length ?? 0,
