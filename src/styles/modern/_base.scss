@@ -1,6 +1,8 @@
 @use 'variables' as *;
 
 body {
+  @include css-variables;
+
   .application.modern-sheet {
     @include css-variables;
   }
