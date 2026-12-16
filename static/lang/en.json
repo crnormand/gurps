@@ -941,6 +941,8 @@
       "combat": "Combat",
       "conditions": "Conditions",
       "counters": "Counters",
+      "createCustom": "Create Custom Effect",
+      "editorUnavailable": "Effect created, but its editor is unavailable.",
       "modifiers": "Modifiers",
       "noEffects": "No effects available",
       "pain": "Pain",

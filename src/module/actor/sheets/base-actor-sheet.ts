@@ -14,6 +14,7 @@ import { DeepPartial } from 'fvtt-types/utils'
 
 import { ActorType } from '../types.js'
 
+import { EffectPickerV2 } from './effect-picker.js'
 import { MoveModeEditorV2 } from './move-mode-editor.js'
 
 /* ---------------------------------------- */
@@ -164,6 +165,7 @@ class GurpsBaseActorSheet<
       addModifier: { handler: GurpsBaseActorSheet.#onAddModifier, buttons: [0, 2] },
       rollOtf: { handler: GurpsBaseActorSheet.#onRollOtf, buttons: [0, 2] },
       editMoveModes: GurpsBaseActorSheet.#onEditMoveModes,
+      addEffect: GurpsBaseActorSheet.#onAddEffect,
     },
     dragDrop: [{ dragSelector: '[draggable]', dropSelector: null }],
   }
@@ -264,6 +266,17 @@ class GurpsBaseActorSheet<
         )
       }
     }
+  }
+
+  /* ---------------------------------------- */
+
+  static async #onAddEffect(this: GurpsBaseActorSheet, event: PointerEvent): Promise<void> {
+    event.preventDefault()
+    if (!this.isEditable) return
+
+    const themeClasses = ['theme-light', 'theme-dark'].filter(theme => this.element.classList.contains(theme))
+
+    await new EffectPickerV2({ actor: this.actor, classes: themeClasses }).render({ force: true })
   }
 
   /* ---------------------------------------- */

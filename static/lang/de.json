@@ -940,6 +940,8 @@
       "combat": "Kampf",
       "conditions": "Zustände",
       "counters": "Zähler",
+      "createCustom": "Eigenen Effekt erstellen",
+      "editorUnavailable": "Effekt erstellt, aber der Editor ist nicht verfügbar.",
       "modifiers": "Modifikatoren",
       "noEffects": "Keine Effekte verfügbar",
       "pain": "Schmerz",

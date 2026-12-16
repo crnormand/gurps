@@ -1,0 +1,49 @@
+.application.gcs-app.effect-picker {
+  .effect-picker-container {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: var(--gga-space-6);
+  }
+
+  .effect-picker-list {
+    display: grid;
+    align-content: start;
+    gap: var(--gga-space-6);
+    overflow-y: auto;
+    padding-inline-end: var(--gga-space-2);
+  }
+
+  .effect-picker-category-content {
+    display: grid;
+    gap: var(--gga-space-2);
+    padding-block-start: var(--gga-space-2);
+    padding-inline-start: var(--gga-space-4);
+  }
+
+  .effect-picker-category.collapsed {
+    .effect-picker-category-header i {
+      transform: rotate(-90deg);
+    }
+
+    .effect-picker-category-content {
+      display: none;
+    }
+  }
+
+  .effect-picker-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  .effect-picker-empty {
+    padding: var(--gga-space-2);
+    text-align: center;
+  }
+
+  :is(.effect-picker-category, .effect-picker-item, .effect-picker-empty)[hidden] {
+    display: none;
+  }
+}

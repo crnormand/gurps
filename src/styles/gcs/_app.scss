@@ -71,6 +71,31 @@ body {
       }
     }
 
+    button:is(.gcs-list-button, .gcs-section-toggle) {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--gga-space-2);
+      height: auto;
+      min-height: var(--gcs-input-height);
+      padding: var(--gga-space-2) var(--gga-space-4);
+      text-align: start;
+    }
+
+    button.gcs-section-toggle {
+      background-color: var(--gcs-color-header-bg);
+      color: var(--gcs-color-header-fg);
+      font-weight: 600;
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(in hsl, var(--gcs-color-header-bg), var(--gcs-color-header-fg) 15%);
+      }
+
+      .gcs-section-toggle-meta {
+        margin-inline-start: auto;
+      }
+    }
+
     .gcs-table {
       margin: 0;
 
@@ -166,6 +191,21 @@ body {
     min-width: 0;
     white-space: nowrap;
     gap: 0.2rem;
+
+    &.gcs-input-action {
+      height: auto;
+      gap: var(--gga-space-2);
+
+      > input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      > button {
+        flex: none;
+        width: auto;
+      }
+    }
 
     > * {
       align-self: center;
