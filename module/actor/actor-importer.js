@@ -1565,7 +1565,7 @@ export class ActorImporter {
     if (!!game.settings.get(Settings.SYSTEM_NAME, Settings.SETTING_OVERWRITE_PORTRAITS)) {
       if (p.portrait) {
         if (game.user.hasPermission('FILES_UPLOAD')) {
-          r.img = `data:image/png;base64,${p.portrait}.png`
+          r.img = `data:image/png;base64,${p.portrait}`
         } else {
           await ui.notifications.error(
             'You do not have "FILES_UPLOAD" permission, portrait upload has failed. Please ask your GM to import your character, or acquire the correct permissions.'
