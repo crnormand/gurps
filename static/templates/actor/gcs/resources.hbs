@@ -166,7 +166,7 @@
         <tr>
           <th colspan="5">
             <div class="form-group">
-              <label>
+              <label for="{{@root.rootId}}-move-mode">
                 {{localize "GURPS.actor.character.FIELDS._currentMoveModeId.label"}}
               </label>
               <div class="form-fields">
@@ -176,6 +176,7 @@
                 </button>
                 {{/unless}}
                 {{formInput systemFields._currentMoveModeId
+                  id=(concat @root.rootId "-move-mode")
                   value=system._currentMoveModeId
                   blank=false
                   choices=moveModeChoices
