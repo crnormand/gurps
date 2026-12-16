@@ -39,11 +39,11 @@
     </div>
     {{/each}}
     <div class='ms-enc-mode'>
-      <label for='move-mode'>{{localize 'GURPS.moveMode'}}:</label>
+      <label for='move-mode'>{{localize 'GURPS.pseudo.moveMode.selectorLabel'}}:</label>
       <div class="ms-move-mode-dropdown">
         <div class="ms-move-mode-selected">
           {{#with moveMode as |mode|}}
-          <span>{{localize mode.mode}}</span>
+          <span>{{localize mode.modeLabelKey}}</span>
           <span>(
             {{mode.basic}}
             {{#if mode.enhanced}}
@@ -58,7 +58,7 @@
         <div class="ms-move-mode-options">
           {{#each moveModes}}
           <div class="ms-move-mode-option" data-value="{{this._id}}">
-            <span>{{localize this.mode}}</span>
+            <span>{{localize this.modeLabelKey}}</span>
             <span>(
               {{this.basic}}
               {{#if this.enhanced}}
@@ -70,7 +70,7 @@
         </div>
       </div>
       {{#unless @root.isPlay}}
-      <button type='button' class='ms-btn' data-action='editMoveModes' title='{{localize "GURPS.moveModeEditor.open"}}'><i class='fas fa-pen-to-square'></i></button>
+      <button type='button' class='ms-btn' data-action='editMoveModes' title='{{localize "GURPS.pseudo.moveMode.editor.open"}}'><i class='fas fa-pen-to-square'></i></button>
       {{/unless}}
     </div>
   </div>

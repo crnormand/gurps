@@ -227,7 +227,7 @@ class GurpsActorGcsSheet extends GurpsBaseActorSheet<
 
     const moveModes = this.actor.pseudoCollections.MoveMode as ModelCollection<MoveModeV2> | null
 
-    const moveModeChoices = moveModes ? Object.fromEntries(moveModes.map(mode => [mode._id, mode.mode])) : {}
+    const moveModeChoices = moveModes ? Object.fromEntries(moveModes.map(mode => [mode._id, mode.modeLabelKey])) : {}
 
     const sortKeys = this._prepareSortKeys()
 

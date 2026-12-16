@@ -1748,22 +1748,7 @@
     "moveConstant": "{value} {unit}/seg ({reason})",
     "moveFull": "Completo",
     "moveHalf": "Mitad ({reason})",
-    "moveMode": "Modo",
-    "moveModeAir": "Aire",
-    "moveModeEditor": {
-      "basic": "Básico",
-      "custom": "Personalizado",
-      "customName": "Tipo de movimiento personalizado",
-      "enhanced": "Mejorado",
-      "mode": "Tipo de Movimiento",
-      "open": "Editar modos de movimiento",
-      "title": "Modos de movimiento: {name}"
-    },
-    "moveModeGround": "Tierra",
     "moveModeOther": "Otro...",
-    "moveModeSpace": "Espacio",
-    "moveModeSpiderClimb": "Trepar como Araña",
-    "moveModeWater": "Agua",
     "moveNone": "Ninguno ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Paso ({reason})",
@@ -1880,6 +1865,33 @@
         "type": {
           "label": "Tipo"
         }
+      },
+      "moveMode": {
+        "editor": {
+          "custom": "Personalizado",
+          "customName": "Tipo de movimiento personalizado",
+          "open": "Editar modos de movimiento",
+          "title": "Modos de movimiento: {name}"
+        },
+        "FIELDS": {
+          "basic": {
+            "label": "Básico"
+          },
+          "enhanced": {
+            "label": "Mejorado"
+          },
+          "mode": {
+            "label": "Tipo de Movimiento"
+          }
+        },
+        "modes": {
+          "air": "Aire",
+          "ground": "Tierra",
+          "space": "Espacio",
+          "spiderClimb": "Trepar como Araña",
+          "water": "Agua"
+        },
+        "selectorLabel": "Modo"
       },
       "note": {
         "FIELDS": {

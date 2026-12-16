@@ -1747,22 +1747,7 @@
     "moveConstant": "{value} {unit}/sec ({reason})",
     "moveFull": "Complet",
     "moveHalf": "Moitié ({reason})",
-    "moveMode": "Mode",
-    "moveModeAir": "Air",
-    "moveModeEditor": {
-      "basic": "Basique",
-      "custom": "Personnalisé",
-      "customName": "Type de déplacement personnalisé",
-      "enhanced": "Amélioré",
-      "mode": "Type de Déplacement",
-      "open": "Modifier les modes de déplacement",
-      "title": "Modes de déplacement : {name}"
-    },
-    "moveModeGround": "Sol",
     "moveModeOther": "Autre...",
-    "moveModeSpace": "Espace",
-    "moveModeSpiderClimb": "Escalade d'Araignée",
-    "moveModeWater": "Eau",
     "moveNone": "Aucun ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Marche ({reason})",
@@ -1879,6 +1864,33 @@
         "type": {
           "label": "Type"
         }
+      },
+      "moveMode": {
+        "editor": {
+          "custom": "Personnalisé",
+          "customName": "Type de déplacement personnalisé",
+          "open": "Modifier les modes de déplacement",
+          "title": "Modes de déplacement : {name}"
+        },
+        "FIELDS": {
+          "basic": {
+            "label": "Basique"
+          },
+          "enhanced": {
+            "label": "Amélioré"
+          },
+          "mode": {
+            "label": "Type de Déplacement"
+          }
+        },
+        "modes": {
+          "air": "Air",
+          "ground": "Sol",
+          "space": "Espace",
+          "spiderClimb": "Escalade d'Araignée",
+          "water": "Eau"
+        },
+        "selectorLabel": "Mode"
       },
       "note": {
         "FIELDS": {

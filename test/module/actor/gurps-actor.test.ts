@@ -1,7 +1,50 @@
 import { CharacterModel } from '@module/actor/data/character.js'
 import { GurpsActorV2 } from '@module/actor/gurps-actor.js'
+import { v1_0_0 } from '@module/actor/migrations/v1_0_0.js'
 import { ActorType } from '@module/actor/types.js'
 import { parseItemKey } from '@util/object-utils.js'
+
+describe('legacy actor movement migration', () => {
+  it('converts preset keys without changing custom names or the selected move', () => {
+    const source = v1_0_0.migrateActorSource({
+      name: 'Legacy actor',
+      type: ActorType.Character,
+      system: {
+        conditions: { move: 0 },
+        basicmove: { value: 5 },
+        basicspeed: { value: 5 },
+        conditionalinjury: { RT: { value: 0 }, injury: {} },
+        traits: { sizemod: 0 },
+        encumbrance: {},
+        attributes: {},
+        HP: { max: 10, value: 10 },
+        FP: { max: 10, value: 10 },
+        QP: { max: 10, value: 10 },
+        move: {
+          '00000': { mode: 'GURPS.moveModeGround', basic: 5 },
+          '00001': { mode: 'GURPS.moveModeAir', basic: 12, enhanced: 20, default: true },
+          '00002': { mode: 'GURPS.moveModeWater', basic: 3 },
+          '00003': { mode: 'GURPS.moveModeSpace', basic: 9 },
+          '00004': { mode: 'GURPS.moveModeSpiderClimb', basic: 4 },
+          '00005': { mode: 'air', basic: 2 },
+          '00006': { mode: 'Luft', basic: 1 },
+        },
+      },
+    })
+    const { moveV2, _currentMoveModeId } = source.system
+
+    expect(Object.values(moveV2)).toMatchObject([
+      { mode: 'preset:ground', basic: 5 },
+      { mode: 'preset:air', basic: 12, enhanced: 20 },
+      { mode: 'preset:water', basic: 3 },
+      { mode: 'preset:space', basic: 9 },
+      { mode: 'preset:spiderClimb', basic: 4 },
+      { mode: 'air', basic: 2 },
+      { mode: 'Luft', basic: 1 },
+    ])
+    expect(moveV2[_currentMoveModeId]).toMatchObject({ mode: 'preset:air' })
+  })
+})
 
 describe('GurpsActorV2', () => {
   let actor: Actor.OfType<ActorType.Character>

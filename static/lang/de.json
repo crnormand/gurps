@@ -1747,22 +1747,7 @@
     "moveConstant": "{value} {unit}/sek ({reason})",
     "moveFull": "Volle",
     "moveHalf": "Halbe ({reason})",
-    "moveMode": "Modus",
-    "moveModeAir": "Luft",
-    "moveModeEditor": {
-      "basic": "Basis",
-      "custom": "Benutzerdefiniert",
-      "customName": "Benutzerdefinierte Bewegungsart",
-      "enhanced": "Verbessert",
-      "mode": "Bewegungsart",
-      "open": "Bewegungsmodi bearbeiten",
-      "title": "Bewegungsmodi: {name}"
-    },
-    "moveModeGround": "Boden",
     "moveModeOther": "Andere...",
-    "moveModeSpace": "Weltraum",
-    "moveModeSpiderClimb": "Spinnen-Klettern",
-    "moveModeWater": "Wasser",
     "moveNone": "Keine ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Schritt ({reason})",
@@ -1879,6 +1864,33 @@
         "type": {
           "label": "Typ"
         }
+      },
+      "moveMode": {
+        "editor": {
+          "custom": "Benutzerdefiniert",
+          "customName": "Benutzerdefinierte Bewegungsart",
+          "open": "Bewegungsmodi bearbeiten",
+          "title": "Bewegungsmodi: {name}"
+        },
+        "FIELDS": {
+          "basic": {
+            "label": "Basis"
+          },
+          "enhanced": {
+            "label": "Verbessert"
+          },
+          "mode": {
+            "label": "Bewegungsart"
+          }
+        },
+        "modes": {
+          "air": "Luft",
+          "ground": "Boden",
+          "space": "Weltraum",
+          "spiderClimb": "Spinnen-Klettern",
+          "water": "Wasser"
+        },
+        "selectorLabel": "Modus"
       },
       "note": {
         "FIELDS": {

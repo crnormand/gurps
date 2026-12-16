@@ -20,6 +20,27 @@ function makeCharacterWithAttacks(attacks: ReturnType<typeof makeAttack>[]): Cha
 }
 
 describe('CharacterModel', () => {
+  describe('currentflight', () => {
+    it.each(['Air', 'Luft'])('recognizes stored Air with the label %s', label => {
+      const character = new CharacterModel()
+
+      Object.defineProperty(character, 'moveV2', {
+        value: [
+          { mode: 'preset:ground', basic: 5 },
+          { mode: label, basic: 8 },
+          { mode: 'preset:air', basic: 12 },
+        ],
+      })
+      const localize = vi.spyOn(game.i18n!, 'localize').mockReturnValue(label)
+
+      try {
+        expect(character.currentflight).toBe(12)
+      } finally {
+        localize.mockRestore()
+      }
+    })
+  })
+
   describe('findAttack', () => {
     const melee = makeAttack(ActionType.MeleeAttack, 12, 'Fine Sword')
     const ranged = makeAttack(ActionType.RangedAttack, 14, 'Fine Sword')

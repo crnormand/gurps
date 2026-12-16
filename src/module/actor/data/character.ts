@@ -48,7 +48,7 @@ import {
   LiftingMovingSchema,
 } from './character-components.js'
 import { HitLocationEntryV2 } from './hit-location-entry.js'
-import { groundMoveForBasicMove, MoveModeV2 } from './move-mode.js'
+import { groundMoveForBasicMove, MoveModes, MoveModeV2 } from './move-mode.js'
 import { NoteV2 } from './note.js'
 
 class CharacterModel extends BaseActorModel<CharacterSchema> {
@@ -217,27 +217,6 @@ class CharacterModel extends BaseActorModel<CharacterSchema> {
 
   equippedparry: number = 0
   equippedblock: number = 0
-
-  /* ---------------------------------------- */
-
-  /**
-   * Normalize a move mode identifier to its untranslated key form.
-   * This allows legacy data that stored localized strings to be
-   * treated uniformly as the i18n key.
-   */
-  private normalizeMoveModeKey(mode: string): string {
-    if (game?.i18n && mode === game.i18n.localize('GURPS.moveModeAir')) {
-      return 'GURPS.moveModeAir'
-    }
-
-    return mode
-  }
-
-  private isAirMoveMode(mv: MoveModeV2): boolean {
-    const normalized = this.normalizeMoveModeKey(mv.mode)
-
-    return normalized === 'GURPS.moveModeAir'
-  }
 
   /* ---------------------------------------- */
 
@@ -894,7 +873,7 @@ class CharacterModel extends BaseActorModel<CharacterSchema> {
   }
 
   get currentflight(): number {
-    const flightmode = this.moveV2.find(mv => this.isAirMoveMode(mv))
+    const flightmode = this.moveV2.find(mv => mv.mode === MoveModes.Air)
 
     return flightmode?.basic ?? 0
   }

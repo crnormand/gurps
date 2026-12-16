@@ -1747,22 +1747,7 @@
     "moveConstant": "{value} {unit}/сек ({reason})",
     "moveFull": "Полный",
     "moveHalf": "Половина ({reason})",
-    "moveMode": "Режим",
-    "moveModeAir": "Воздух",
-    "moveModeEditor": {
-      "basic": "Базовый",
-      "custom": "Свой вариант",
-      "customName": "Свой тип движения",
-      "enhanced": "Улучшенный",
-      "mode": "Тип движения",
-      "open": "Редактировать режимы движения",
-      "title": "Режимы движения: {name}"
-    },
-    "moveModeGround": "Земля",
     "moveModeOther": "Другое...",
-    "moveModeSpace": "Космос",
-    "moveModeSpiderClimb": "Лазание по стенам",
-    "moveModeWater": "Вода",
     "moveNone": "Нет ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Шаг ({reason})",
@@ -1879,6 +1864,33 @@
         "type": {
           "label": "Тип"
         }
+      },
+      "moveMode": {
+        "editor": {
+          "custom": "Свой вариант",
+          "customName": "Свой тип движения",
+          "open": "Редактировать режимы движения",
+          "title": "Режимы движения: {name}"
+        },
+        "FIELDS": {
+          "basic": {
+            "label": "Базовый"
+          },
+          "enhanced": {
+            "label": "Улучшенный"
+          },
+          "mode": {
+            "label": "Тип движения"
+          }
+        },
+        "modes": {
+          "air": "Воздух",
+          "ground": "Земля",
+          "space": "Космос",
+          "spiderClimb": "Лазание по стенам",
+          "water": "Вода"
+        },
+        "selectorLabel": "Режим"
       },
       "note": {
         "FIELDS": {

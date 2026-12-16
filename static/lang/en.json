@@ -1748,22 +1748,7 @@
     "moveConstant": "{value} {unit}/sec ({reason})",
     "moveFull": "Full",
     "moveHalf": "Half ({reason})",
-    "moveMode": "Mode",
-    "moveModeAir": "Air",
-    "moveModeEditor": {
-      "basic": "Basic",
-      "custom": "Custom",
-      "customName": "Custom move type",
-      "enhanced": "Enhanced",
-      "mode": "Move Type",
-      "open": "Edit Move Modes",
-      "title": "Movement Modes: {name}"
-    },
-    "moveModeGround": "Ground",
     "moveModeOther": "Other...",
-    "moveModeSpace": "Space",
-    "moveModeSpiderClimb": "Spider-Climb",
-    "moveModeWater": "Water",
     "moveNone": "None ({reason})",
     "moveOneThird": "×1/3 ({reason})",
     "moveStep": "Step ({reason})",
@@ -1880,6 +1865,33 @@
         "type": {
           "label": "Type"
         }
+      },
+      "moveMode": {
+        "editor": {
+          "custom": "Custom",
+          "customName": "Custom move type",
+          "open": "Edit Move Modes",
+          "title": "Movement Modes: {name}"
+        },
+        "FIELDS": {
+          "basic": {
+            "label": "Basic"
+          },
+          "enhanced": {
+            "label": "Enhanced"
+          },
+          "mode": {
+            "label": "Move Type"
+          }
+        },
+        "modes": {
+          "air": "Air",
+          "ground": "Ground",
+          "space": "Space",
+          "spiderClimb": "Spider-Climb",
+          "water": "Water"
+        },
+        "selectorLabel": "Mode"
       },
       "note": {
         "FIELDS": {

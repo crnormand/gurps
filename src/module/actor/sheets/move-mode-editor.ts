@@ -5,8 +5,7 @@ import { systemPath } from '@module/util/misc.js'
 import { sheetActions } from '@module/util/sheet-actions.js'
 import { DeepPartial } from 'fvtt-types/utils'
 
-import { MoveModeV2 } from '../data/move-mode.js'
-import { MoveModes } from '../gurps-actor.js'
+import { moveModeLabelKey, MoveModes, MoveModeV2 } from '../data/move-mode.js'
 
 namespace MoveModeEditorV2 {
   export interface RenderContext extends Application.RenderContext {
@@ -76,7 +75,7 @@ class MoveModeEditorV2 extends HandlebarsApplicationMixin(Application)<MoveModeE
   /* ---------------------------------------- */
 
   override get title() {
-    return getGame().i18n.format('GURPS.moveModeEditor.title', { name: this.#actor.name })
+    return getGame().i18n.format('GURPS.pseudo.moveMode.editor.title', { name: this.#actor.name })
   }
 
   /* ---------------------------------------- */
@@ -85,20 +84,21 @@ class MoveModeEditorV2 extends HandlebarsApplicationMixin(Application)<MoveModeE
     options: Application.RenderOptions
   ): Promise<MoveModeEditorV2.RenderContext> {
     const superContext = await super._prepareContext(options)
-    const modes = Object.values(MoveModes)
+    const modeChoices = Object.fromEntries(Object.values(MoveModes).map(mode => [mode, moveModeLabelKey(mode)]))
+    const { i18n } = getGame()
 
     return {
       ...superContext,
-      modeChoices: Object.fromEntries(modes.map(mode => [mode, mode])),
+      modeChoices,
       moveModes: this.#actor.pseudoCollections.MoveMode.contents.map(move => {
-        const isStandard = modes.includes(move.mode)
-        const isCustom = this.#customModes.has(move._id) || !isStandard
+        const isCustom = this.#customModes.has(move._id) || !Object.hasOwn(modeChoices, move.mode)
+        const labelKey = move.modeLabelKey
 
         return {
           move,
           isCustom,
           selectedMode: isCustom ? '' : move.mode,
-          modeValue: isCustom && isStandard ? getGame().i18n.localize(move.mode) : move.mode,
+          modeValue: labelKey === move.mode ? move.mode : i18n.localize(labelKey),
         }
       }),
     }
@@ -136,23 +136,25 @@ class MoveModeEditorV2 extends HandlebarsApplicationMixin(Application)<MoveModeE
 
       if (!target.value) {
         this.#customModes.add(id)
-        input.value = getGame().i18n.localize(input.value)
         input.hidden = false
         input.focus()
         input.select()
+
         return
       }
 
       this.#customModes.delete(id)
-      input.value = target.value
+      input.value = getGame().i18n.localize(moveModeLabelKey(target.value))
       input.hidden = true
       await this.document.update({ [input.dataset.moveModeName!]: target.value })
+
       return
     }
 
     // The custom name is not a named form control: speed changes must not submit its display value.
     if (target instanceof HTMLInputElement && target.dataset.moveModeName) {
       await this.document.update({ [target.dataset.moveModeName]: target.value })
+
       return
     }
 

@@ -10,7 +10,7 @@ import { AnyMutableObject } from 'fvtt-types/utils'
 
 import { Melee, Ranged, Note, _AnimationMixin } from '../actor-components.js'
 import { HitLocationEntryV2 } from '../data/hit-location-entry.js'
-import { groundMoveForBasicMove, MoveModeV2 } from '../data/move-mode.js'
+import { groundMoveForBasicMove, MoveModes, MoveModeV2 } from '../data/move-mode.js'
 import { NoteV2 } from '../data/note.js'
 import { ActorV1Model } from '../legacy/actorv1-interface.js'
 import { ActorType } from '../types.js'
@@ -18,6 +18,14 @@ import { ActorType } from '../types.js'
 const MIGRATION_VERSION = '1.0.0-alpha'
 
 const LEGACY_TYPE_ENEMY = 'enemy'
+
+const legacyMoveModes: Record<string, string> = {
+  'GURPS.moveModeGround': MoveModes.Ground,
+  'GURPS.moveModeAir': MoveModes.Air,
+  'GURPS.moveModeWater': MoveModes.Water,
+  'GURPS.moveModeSpace': MoveModes.Space,
+  'GURPS.moveModeSpiderClimb': MoveModes.SpiderClimb,
+}
 
 async function migrate(): Promise<MigrationReport | void> {
   if (!game.user || !game.user.isGM) return
@@ -510,7 +518,7 @@ function migrateActorSystem(
 
       const move: DataModel.CreateData<DataModel.SchemaOf<MoveModeV2>> = {
         _id: id,
-        mode: data.mode,
+        mode: Object.hasOwn(legacyMoveModes, data.mode) ? legacyMoveModes[data.mode] : data.mode,
         basic: Number.isFinite(Number(data.basic)) ? Number(data.basic) : 0,
         enhanced: data.enhanced != null ? Number(data.enhanced) || 0 : null,
       }
