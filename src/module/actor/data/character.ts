@@ -1016,7 +1016,9 @@ class CharacterModel extends BaseActorModel<CharacterSchema> {
 
   protected get _drBonusesFromItems(): Record<string, number> {
     return this._globalBonuses.reduce((acc: Record<string, number>, bonus: AnyObject) => {
-      const bonusMatch = (bonus.text as string).match(/DR\s*([+-]\d+)\s*(.*)/)
+      if (typeof bonus.text !== 'string') return acc
+
+      const bonusMatch = bonus.text.match(/DR\s*([+-]\d+)\s*(.*)/)
 
       if (!bonusMatch) return acc
 

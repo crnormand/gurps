@@ -4,6 +4,17 @@ import { v1_0_0 } from '@module/actor/migrations/v1_0_0.js'
 import { ActorType } from '@module/actor/types.js'
 import { parseItemKey } from '@util/object-utils.js'
 
+describe('item DR bonuses', () => {
+  it('applies location DR when an item also grants an attribute bonus', () => {
+    const system = Object.assign(new CharacterModel(), {
+      _globalBonuses: [{ type: 'attribute', attrkey: 'ST', mod: 1 }, { text: 'DR +2 Torso' }],
+      hitlocationsV2: [{ where: 'Torso' }, { where: 'Skull' }],
+    })
+
+    expect(system['_drBonusesFromItems']).toEqual({ Torso: 2 })
+  })
+})
+
 describe('legacy actor movement migration', () => {
   it('converts preset keys without changing custom names or the selected move', () => {
     const source = v1_0_0.migrateActorSource({
