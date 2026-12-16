@@ -4,7 +4,8 @@
     gap: var(--gcs-section-gap);
     grid-template-areas:
       'attributes body encumbrance'
-      'attributes body moving';
+      'attributes body moving'
+      'effects effects effects';
     grid-template-columns: max-content auto auto;
 
     .gcs-attributes {
@@ -79,6 +80,26 @@
       .gcs-lifting-value {
         text-align: right;
         font-weight: 700;
+      }
+    }
+
+    .gcs-active-effects {
+      grid-area: effects;
+      min-width: 0;
+
+      .gcs-section-content {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--gga-space-2);
+
+        > :is(.gcs-control, button) {
+          width: auto;
+        }
+      }
+
+      .gcs-effect-tag {
+        gap: var(--gga-space-2);
       }
     }
   }

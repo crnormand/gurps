@@ -1,28 +1,51 @@
-<div class='effect-picker-container {{parentTheme}}'>
-  <div class='effect-picker-search-wrapper'>
-    <input type='text' class='effect-picker-search' placeholder='{{localize "GURPS.effectPicker.search"}}' />
+<div class='effect-picker-container'>
+  <div class='form-fields gcs-input-action'>
+    <input
+      type='search'
+      class='effect-picker-search'
+      placeholder='{{localize "GURPS.effectPicker.search"}}'
+      aria-label='{{localize "GURPS.effectPicker.search"}}'
+    />
+    <button
+      type='button'
+      data-action='createCustomEffect'
+      title='{{localize "GURPS.effectPicker.createCustom"}}'
+      aria-label='{{localize "GURPS.effectPicker.createCustom"}}'
+    >
+      <i class='fa-solid fa-plus' aria-hidden='true'></i>
+    </button>
   </div>
 
   <div class='effect-picker-list'>
     {{#each categories}}
       <div class='effect-picker-category'>
-        <div class='effect-picker-category-header'>
-          <i class='fa-solid fa-chevron-down'></i>
+        <button
+          type='button'
+          class='effect-picker-category-header gcs-section-toggle'
+          data-action='toggleCategory'
+          aria-expanded='true'
+        >
+          <i class='fa-solid fa-chevron-down' aria-hidden='true'></i>
           <span>{{this.label}}</span>
-          <span class='effect-picker-category-count'>{{this.effects.length}}</span>
-        </div>
+          <span class='effect-picker-category-count gcs-section-toggle-meta'>{{this.effects.length}}</span>
+        </button>
         <div class='effect-picker-category-content'>
           {{#each this.effects}}
-            <div class='effect-picker-item' data-effect-id='{{this.id}}'>
-              <img src='{{this.img}}' class='effect-picker-icon' />
+            <button
+              type='button'
+              class='effect-picker-item gcs-list-button'
+              data-action='chooseEffect'
+              data-effect-id='{{this.id}}'
+            >
+              {{#if this.img}}<img src='{{this.img}}' class='effect-picker-icon' alt='' />{{/if}}
               <span class='effect-picker-name'>{{this.localizedName}}</span>
-            </div>
+            </button>
           {{/each}}
         </div>
       </div>
     {{/each}}
 
-    <div class='effect-picker-empty' style='display: none;'>
+    <div class='effect-picker-empty' role='status' {{#if categories}}hidden{{/if}}>
       {{localize 'GURPS.effectPicker.noEffects'}}
     </div>
   </div>

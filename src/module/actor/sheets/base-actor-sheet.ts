@@ -5,6 +5,7 @@ import {
   DragDrop,
   HandlebarsApplicationMixin,
 } from '@gurps-types/foundry/index.js'
+import { isPostureOrManeuver } from '@module/effects/active-effect.js'
 import { ImportSettings } from '@module/importer/index.js'
 import { OtfActionType } from '@module/otf/types.js'
 import { constructHTMLButton } from '@module/util/dom.js'
@@ -14,7 +15,10 @@ import { DeepPartial } from 'fvtt-types/utils'
 
 import { ActorType } from '../types.js'
 
+import { EffectPickerV2 } from './effect-picker.js'
 import { MoveModeEditorV2 } from './move-mode-editor.js'
+
+const EDITABLE_EFFECT_CHIP = '.gurps-effect-chip[data-effect-editable]'
 
 /* ---------------------------------------- */
 
@@ -39,6 +43,7 @@ namespace GurpsBaseActorSheet {
 
   export interface RenderContext extends ActorSheet.RenderContext {
     actor: Actor.Implementation
+    effects: ActiveEffect[]
   }
 }
 
@@ -164,6 +169,7 @@ class GurpsBaseActorSheet<
       addModifier: { handler: GurpsBaseActorSheet.#onAddModifier, buttons: [0, 2] },
       rollOtf: { handler: GurpsBaseActorSheet.#onRollOtf, buttons: [0, 2] },
       editMoveModes: GurpsBaseActorSheet.#onEditMoveModes,
+      addEffect: GurpsBaseActorSheet.#onAddEffect,
     },
     dragDrop: [{ dragSelector: '[draggable]', dropSelector: null }],
   }
@@ -268,6 +274,17 @@ class GurpsBaseActorSheet<
 
   /* ---------------------------------------- */
 
+  static async #onAddEffect(this: GurpsBaseActorSheet, event: PointerEvent): Promise<void> {
+    event.preventDefault()
+    if (!this.isEditable) return
+
+    const themeClasses = ['theme-light', 'theme-dark'].filter(theme => this.element.classList.contains(theme))
+
+    await new EffectPickerV2({ actor: this.actor, classes: themeClasses }).render({ force: true })
+  }
+
+  /* ---------------------------------------- */
+
   static async #onEditMoveModes(this: GurpsBaseActorSheet, event: PointerEvent): Promise<void> {
     event.preventDefault()
 
@@ -309,6 +326,16 @@ class GurpsBaseActorSheet<
 
   /* ---------------------------------------- */
 
+  protected override async _prepareContext(
+    options: DeepPartial<RenderOptions> & { isFirstRender: boolean }
+  ): Promise<RenderContext> {
+    const effects = this.actor.effects.contents.filter(effect => !isPostureOrManeuver(effect))
+
+    return { ...(await super._prepareContext(options)), actor: this.actor, effects } as RenderContext
+  }
+
+  /* ---------------------------------------- */
+
   protected override async _onRender(
     context: DeepPartial<RenderContext>,
     options: DeepPartial<RenderOptions>
@@ -340,6 +367,75 @@ class GurpsBaseActorSheet<
         event.preventDefault()
       }
     })
+
+    const optionsForEffects = {
+      jQuery: false,
+      fixed: true,
+      hookName: 'createActiveEffectContextOptions',
+      parentClassHooks: false,
+    } as const
+
+    this._createContextMenu(this.#createActiveEffectContextOptions, EDITABLE_EFFECT_CHIP, {
+      ...optionsForEffects,
+      eventName: 'contextmenu',
+    })
+    this._createContextMenu(this.#createActiveEffectContextOptions, '.gurps-effect-chip-menu', {
+      ...optionsForEffects,
+      eventName: 'click',
+      relative: 'target',
+    })
+  }
+
+  /* ---------------------------------------- */
+
+  #createActiveEffectContextOptions(): foundry.applications.ux.ContextMenu.Entry<HTMLElement>[] {
+    const chip = (target: HTMLElement) => target.closest<HTMLElement>(EDITABLE_EFFECT_CHIP)
+
+    return [
+      {
+        label: 'GURPS.edit',
+        icon: 'fa-solid fa-pen-to-square',
+        visible: target => !!chip(target),
+        onClick: async (event, target) => {
+          if (this.isEditable) await sheetActions.editEmbeddedDocument.call(this, event, target)
+        },
+      },
+      {
+        label: 'GURPS.effect.enable',
+        icon: 'fa-solid fa-square-check',
+        visible: target => chip(target)?.dataset.effectDisabled === 'true',
+        onClick: (_event, target) => this.#setEffectDisabled(target, false),
+      },
+      {
+        label: 'GURPS.disable',
+        icon: 'fa-solid fa-square-minus',
+        visible: target => chip(target)?.dataset.effectDisabled === 'false',
+        onClick: (_event, target) => this.#setEffectDisabled(target, true),
+      },
+      {
+        label: 'GURPS.delete',
+        icon: 'fa-solid fa-trash',
+        visible: target => !!chip(target),
+        onClick: async (event, target) => {
+          if (this.isEditable) await sheetActions.deleteEmbeddedDocument.call(this, event, target)
+        },
+      },
+    ]
+  }
+
+  /* ---------------------------------------- */
+
+  async #setEffectDisabled(target: HTMLElement, disabled: boolean): Promise<void> {
+    if (!this.isEditable) return
+    const chip = target.closest<HTMLElement>(EDITABLE_EFFECT_CHIP)
+
+    if (!chip) return
+
+    const effect = await sheetActions.getEmbeddedDocument(this.document, chip)
+
+    if (!(effect instanceof ActiveEffect) || effect.parent !== this.document || effect.disabled === disabled) return
+
+    await effect.update({ disabled })
   }
 
   /* ---------------------------------------- */

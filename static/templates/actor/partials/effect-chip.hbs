@@ -1,0 +1,22 @@
+<span
+  class='gurps-effect-chip {{variant}} {{tagClass}}'
+  data-uuid='{{effect.uuid}}'
+  data-effect-disabled='{{effect.disabled}}'
+  {{#if editable}}data-effect-editable{{/if}}
+>
+  <span class='gurps-effect-chip-icon'>
+    {{#if effect.img}}<img src='{{effect.img}}' alt='' />{{/if}}
+    {{#if editable}}
+      <button
+        type='button'
+        class='gurps-effect-chip-menu'
+        aria-haspopup='menu'
+        title='{{localize "GURPS.effect.actions" name=effect.name}}'
+        aria-label='{{localize "GURPS.effect.actions" name=effect.name}}'
+      >
+        <i class='fa-solid fa-ellipsis-vertical' aria-hidden='true'></i>
+      </button>
+    {{/if}}
+  </span>
+  <span class='gurps-effect-chip-name'>{{effect.name}}</span>
+</span>

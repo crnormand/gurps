@@ -928,6 +928,8 @@
     "edit": "Редактировать",
     "editorAddItem": "Добавить {name} в конец",
     "effect": {
+      "actions": "Действия для {name}",
+      "enable": "Включить",
       "listTitle": "Активные эффекты для {name}"
     },
     "effectConfig": "Конфигурация активного эффекта",
@@ -940,6 +942,8 @@
       "combat": "Бой",
       "conditions": "Состояния",
       "counters": "Счётчики",
+      "createCustom": "Создать свой эффект",
+      "editorUnavailable": "Эффект создан, но его редактор недоступен.",
       "modifiers": "Модификаторы",
       "noEffects": "Нет доступных эффектов",
       "pain": "Боль",

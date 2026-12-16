@@ -928,6 +928,8 @@
     "edit": "Bearbeiten",
     "editorAddItem": "Füge {name} am Ende hinzu",
     "effect": {
+      "actions": "Aktionen für {name}",
+      "enable": "Aktivieren",
       "listTitle": "Aktive Effekte für {name}"
     },
     "effectConfig": "Aktiver Effekt Datenkonfiguration",
@@ -940,6 +942,8 @@
       "combat": "Kampf",
       "conditions": "Zustände",
       "counters": "Zähler",
+      "createCustom": "Eigenen Effekt erstellen",
+      "editorUnavailable": "Effekt erstellt, aber der Editor ist nicht verfügbar.",
       "modifiers": "Modifikatoren",
       "noEffects": "Keine Effekte verfügbar",
       "pain": "Schmerz",

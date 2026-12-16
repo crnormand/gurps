@@ -928,6 +928,8 @@
     "edit": "Modifier",
     "editorAddItem": "Ajouter {name} à la fin",
     "effect": {
+      "actions": "Actions pour {name}",
+      "enable": "Activer",
       "listTitle": "Effets Actifs pour {name}"
     },
     "effectConfig": "Configuration de l'effet actif",
@@ -940,6 +942,8 @@
       "combat": "Combat",
       "conditions": "Conditions",
       "counters": "Compteurs",
+      "createCustom": "Créer un effet personnalisé",
+      "editorUnavailable": "L’effet a été créé, mais son éditeur n’est pas disponible.",
       "modifiers": "Modificateurs",
       "noEffects": "Aucun effet disponible",
       "pain": "Douleur",

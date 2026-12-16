@@ -10,7 +10,6 @@ import {
   DisplayTrait,
 } from '@gurps-types/gurps/display-item.js'
 import { ActionType } from '@module/action/types.js'
-import EffectPicker from '@module/actor/effect-picker.js'
 import { ActorType } from '@module/actor/types.js'
 import { PostureType } from '@module/effects/posture.js'
 import GurpsWiring from '@module/gurps-wiring.js'
@@ -36,7 +35,6 @@ import {
   bindPointsEdit,
   bindSecondaryStatsEdit,
 } from './inline-edit-handler.js'
-import { isPostureOrManeuver } from './utils/effect.js'
 
 /* ---------------------------------------- */
 
@@ -77,7 +75,6 @@ export namespace GurpsActorModernSheet {
   export interface RenderContext extends GurpsBaseActorSheet.RenderContext {
     isPlay: boolean
     system: Actor.SystemOfType<Type>
-    effects: ActiveEffect[]
     skillCount: number
     traitCount: number
     meleeCount: number
@@ -126,7 +123,6 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
     actions: {
       resetHp: GurpsActorModernSheet.#onResetResource,
       resetFp: GurpsActorModernSheet.#onResetResource,
-      addEffect: GurpsActorModernSheet.#onAddEffect,
       editQuickNotes: GurpsActorModernSheet.#onEditQuickNotes,
       decrementQuantity: GurpsActorModernSheet.#onChangeQuantity,
       incrementQuantity: GurpsActorModernSheet.#onChangeQuantity,
@@ -184,8 +180,6 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
     const baseContext = await super._prepareContext(options)
     const actorSystem = this.actor.system as Actor.SystemOfType<GurpsActorModernSheet.Type>
 
-    const effects = this.actor.effects.contents.filter(effect => !isPostureOrManeuver(effect))
-
     const itemSections = this._prepareItemSections()
 
     const context: GurpsActorModernSheet.RenderContext = {
@@ -193,7 +187,6 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
       isPlay: this.isPlayMode,
       actor: this.actor,
       system: actorSystem,
-      effects,
       itemSections,
       notes: this.actor.getEmbeddedCollection('Note').contents.map(note => note.toDisplayItem()),
       meleeCount: actorSystem?.meleeV2.length ?? 0,
@@ -392,23 +385,6 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
     } else if (action === 'resetFp' || action === 'reset-fp') {
       await this.actor.update({ 'system.FP.damage': 0 } as Actor.UpdateData)
     }
-  }
-
-  /* ---------------------------------------- */
-
-  static async #onAddEffect(this: GurpsActorModernSheet, event: PointerEvent): Promise<void> {
-    event.preventDefault()
-    const theme = this.options.classes.includes('theme-dark')
-      ? 'theme-dark'
-      : this.options.classes.includes('theme-light')
-        ? 'theme-light'
-        : undefined
-
-    console.log('Opening EffectPicker with theme:', theme)
-
-    const dialog = new EffectPicker(this.actor, { parentTheme: theme })
-
-    dialog.render(true)
   }
 
   /* ---------------------------------------- */

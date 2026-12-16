@@ -1,0 +1,80 @@
+@mixin show-menu {
+  .gurps-effect-chip-icon > img {
+    opacity: 0;
+  }
+
+  .gurps-effect-chip-icon > button.gurps-effect-chip-menu {
+    opacity: 1;
+  }
+}
+
+.gurps-effect-chip {
+  display: inline-flex;
+  align-items: center;
+
+  .gurps-effect-chip-icon {
+    position: relative;
+    flex: 0 0 14px;
+    inline-size: 14px;
+    block-size: 14px;
+
+    > img {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      border: 0;
+      border-radius: 2px;
+      object-fit: cover;
+    }
+  }
+
+  &[data-effect-disabled='true'] {
+    .gurps-effect-chip-icon > img,
+    .gurps-effect-chip-name {
+      opacity: 0.5;
+    }
+
+    .gurps-effect-chip-name {
+      text-decoration: line-through;
+    }
+  }
+
+  &[data-effect-editable] .gurps-effect-chip-icon > button.gurps-effect-chip-menu {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+    font-size: 12px;
+    line-height: 1;
+    opacity: 0;
+
+    &:hover:not(:disabled) {
+      background: transparent;
+    }
+
+    i {
+      margin: 0;
+    }
+  }
+
+  &[data-effect-editable]:is(:hover, :focus-within) {
+    @include show-menu;
+  }
+
+  @media (hover: none) {
+    &[data-effect-editable] {
+      @include show-menu;
+    }
+  }
+}
