@@ -4,6 +4,7 @@ import GurpsWiring from '@module/gurps-wiring.js'
 import { ItemType } from '@module/item/types.js'
 import { parselink } from '@module/otf/parselink.js'
 import { OtfActionType } from '@module/otf/types.js'
+import { SHOW_EFFECT_MODIFIERS } from '@module/ui/settings.js'
 import { getGame, isObject } from '@module/util/guards.js'
 import { systemPath } from '@module/util/misc.js'
 import { SYSTEM_NAME } from '@module/util/miscellaneous-settings.js'
@@ -344,7 +345,6 @@ class EffectModifierPanel extends HandlebarsApplicationMixin(Application)<Modifi
 /* ---------------------------------------- */
 
 export class EffectModifierControl {
-  static readonly SETTING_SHOW_EFFECTMODIFIERS = 'tokentools-show-effectmods'
   static readonly EffectModName = 'GURPSEffectsMod'
 
   #panel?: EffectModifierPanel
@@ -353,7 +353,6 @@ export class EffectModifierControl {
   /* ---------------------------------------- */
 
   constructor() {
-    Hooks.once('init', () => this.#registerSetting())
     Hooks.on('getSceneControlButtons', controls => this.#createTool(controls))
     Hooks.once('ready', () => {
       this.#panel = new EffectModifierPanel()
@@ -407,30 +406,13 @@ export class EffectModifierControl {
   /* ---------------------------------------- */
 
   #isEnabled(): boolean {
-    return game.settings?.get(SYSTEM_NAME, EffectModifierControl.SETTING_SHOW_EFFECTMODIFIERS) === true
+    return game.settings?.get(SYSTEM_NAME, SHOW_EFFECT_MODIFIERS) === true
   }
 
   /* ---------------------------------------- */
 
   #isVisible(): boolean {
     return this.#visible && this.#isEnabled()
-  }
-
-  /* ---------------------------------------- */
-
-  #registerSetting(): void {
-    game.settings?.register(SYSTEM_NAME, EffectModifierControl.SETTING_SHOW_EFFECTMODIFIERS, {
-      name: 'GURPS.effectModifiers.setting',
-      hint: 'GURPS.effectModifiers.settingHint',
-      scope: 'client',
-      config: true,
-      type: Boolean,
-      default: true,
-      onChange: () => {
-        this.updateVisibility()
-        ui.controls?.render({ reset: true })
-      },
-    })
   }
 
   /* ---------------------------------------- */

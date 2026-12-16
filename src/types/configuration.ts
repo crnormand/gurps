@@ -149,7 +149,7 @@ declare module 'fvtt-types/configuration' {
     'gurps.damage.show-the-math': foundry.data.fields.BooleanField
 
     /** UI */
-    'gurps.tokentools-show-effectmods': boolean
+    'gurps.ui.showEffectModifiers': boolean
 
     /** Importer */
     'gurps.importer.auto-ignore-qty': foundry.data.fields.BooleanField<{ initial: true }>
