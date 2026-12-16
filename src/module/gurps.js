@@ -39,7 +39,6 @@ import { Compendium } from './compendium/index.js'
 import { Damage } from './damage/index.js'
 import { Length } from './data/common/length.js'
 import { Dev } from './dev/index.js'
-import GurpsActiveEffectConfig from './effects/active-effect-config.js'
 import { GurpsActiveEffect } from './effects/active-effect.js'
 import { StatusEffect } from './effects/effects.js'
 import { GlobalActiveEffectDataControl } from './effects/global-active-effect-data-manager.js'
@@ -607,16 +606,6 @@ if (!globalThis.GURPS) {
     // GURPS.ConditionalInjury = new GurpsConditionalInjury()
 
     CONFIG.ActiveEffect.documentClass = GurpsActiveEffect
-
-    // add custom ActiveEffectConfig sheet class
-    foundry.applications.apps.DocumentSheetConfig.unregisterSheet(
-      ActiveEffect,
-      'core',
-      foundry.applications.sheets.ActiveEffectConfig
-    )
-    foundry.applications.apps.DocumentSheetConfig.registerSheet(ActiveEffect, 'gurps', GurpsActiveEffectConfig, {
-      makeDefault: true,
-    })
 
     // Warning, the very first table will take a refresh before the dice to show up in the dialog.  Sorry, can't seem to get around that
     // @ts-expect-error - Foundry VTT hook callback parameter types not fully typed

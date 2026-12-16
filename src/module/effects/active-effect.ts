@@ -38,16 +38,18 @@ export class GurpsActiveEffect<SubType extends ActiveEffect.SubType> extends Act
   ): Promise<boolean | void> {
     const effectIdTag = `@eft:${this._id}`
 
-    // @ts-expect-error - UpdateData.changes type doesn't include map method
-    changed.changes?.map((effect: any) => {
-      if (this.allUserModKeys.includes(effect.key) && !effect.value.includes(effectIdTag)) {
-        // If exists a bad reference on the line, like `@bad-dog123`, let's remove it first
-        const badRefRegex = /@\S+/g
+    const changes: unknown = foundry.utils.getProperty(changed, 'system.changes')
 
-        effect.value = effect.value.replace(badRefRegex, '')
-        effect.value = `${effect.value} ${effectIdTag}`
+    if (Array.isArray(changes)) {
+      const modifierKeys = this.allUserModKeys
+      for (const change of changes as ActiveEffect.ChangeData[]) {
+        if (change.key && modifierKeys.includes(change.key) && typeof change.value === 'string') {
+          if (!change.value.includes(effectIdTag)) {
+            change.value = `${change.value.replace(/@\S+/g, '')} ${effectIdTag}`
+          }
+        }
       }
-    })
+    }
 
     return super._preUpdate(changed, options, user)
   }

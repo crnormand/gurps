@@ -6,6 +6,8 @@ export default class GurpsActiveEffectListSheet extends Application {
     this.actor = actor
   }
 
+  /* ---------------------------------------- */
+
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       classes: ['sheet'],
@@ -15,9 +17,13 @@ export default class GurpsActiveEffectListSheet extends Application {
     })
   }
 
+  /* ---------------------------------------- */
+
   get template() {
     return 'systems/gurps/templates/actor/active-effects-list.hbs'
   }
+
+  /* ---------------------------------------- */
 
   getData() {
     const sheetData = super.getData()
@@ -27,17 +33,32 @@ export default class GurpsActiveEffectListSheet extends Application {
     return sheetData
   }
 
+  /* ---------------------------------------- */
+
   get title() {
     let name = this.actor?.name || 'UNKNOWN'
 
     return game.i18n.format('GURPS.effect.listTitle', { name: name })
   }
 
+  /* ---------------------------------------- */
+
   activateListeners(html) {
     super.activateListeners(html)
 
+    this.actor.apps[this.appId] = this
     html.find('.effect-control').on('click', this._onEffectControl.bind(this))
   }
+
+  /* ---------------------------------------- */
+
+  close(options) {
+    delete this.actor.apps[this.appId]
+
+    return super.close(options)
+  }
+
+  /* ---------------------------------------- */
 
   async _onEffectControl(event) {
     event.preventDefault()
@@ -55,17 +76,13 @@ export default class GurpsActiveEffectListSheet extends Application {
           },
         ])
 
-        return this.render(true)
+        return
       case 'delete':
-        await effect.delete()
-
-        return this.render(true)
+        return effect.delete()
       case 'edit':
-        return effect.sheet.render(true, { parentWindow: this })
+        return effect?.sheet?.render({ force: true })
       case 'disable':
-        await effect.update({ disabled: !target.checked })
-
-        return this.render(true)
+        return effect.update({ disabled: !target.checked })
     }
   }
 }

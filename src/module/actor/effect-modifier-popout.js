@@ -406,9 +406,7 @@ export class EffectModifierPopout extends Application {
       const effectId = itemId.split(':')[1]
       const effect = this._token.actor.effects.get(effectId)
 
-      if (effect) {
-        effect.sheet.render(true)
-      }
+      effect?.sheet?.render({ force: true })
 
       return
     }
