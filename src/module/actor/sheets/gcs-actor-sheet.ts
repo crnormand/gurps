@@ -286,47 +286,31 @@ class GurpsActorGcsSheet extends GurpsBaseActorSheet<
   /* ---------------------------------------- */
 
   protected _prepareAttributes(): Record<string, AttributeEntry> {
-    const systemFields = this.actor.system.schema.fields
-    const systemSource = this.actor.system._source
-    const attributeFields = this.actor.system.schema.fields.attributes.fields
-    const attributeSource = this.actor.system._source.attributes
+    const system = this.actor.system
+    const systemFields = system.schema.fields
+    const systemSource = system._source
+    const attributeFields = systemFields.attributes.fields
+    const preparedAttributes = system.attributes
+    const sourceAttributes = systemSource.attributes
+
+    const attributeEntry = (name: keyof typeof attributeFields): AttributeEntry => ({
+      field: attributeFields[name].fields.importedValue,
+      name,
+      value: this.isPlayMode ? preparedAttributes[name].value : sourceAttributes[name].importedValue,
+    })
 
     return {
-      ST: {
-        field: attributeFields.ST.fields.importedValue,
-        name: 'ST',
-        value: attributeSource.ST.importedValue,
-      },
-      DX: {
-        field: attributeFields.DX.fields.importedValue,
-        name: 'DX',
-        value: attributeSource.DX.importedValue,
-      },
-      IQ: {
-        field: attributeFields.IQ.fields.importedValue,
-        name: 'IQ',
-        value: attributeSource.IQ.importedValue,
-      },
-      HT: {
-        field: attributeFields.HT.fields.importedValue,
-        name: 'HT',
-        value: attributeSource.HT.importedValue,
-      },
-      WILL: {
-        field: attributeFields.WILL.fields.importedValue,
-        name: 'WILL',
-        value: attributeSource.WILL.importedValue,
-      },
+      ST: attributeEntry('ST'),
+      DX: attributeEntry('DX'),
+      IQ: attributeEntry('IQ'),
+      HT: attributeEntry('HT'),
+      WILL: attributeEntry('WILL'),
       frightCheck: {
         field: systemFields.frightcheck,
         name: 'frightcheck',
         value: systemSource.frightcheck,
       },
-      PER: {
-        field: attributeFields.PER.fields.importedValue,
-        name: 'PER',
-        value: attributeSource.PER.importedValue,
-      },
+      PER: attributeEntry('PER'),
       vision: {
         field: systemFields.vision,
         name: 'vision',
