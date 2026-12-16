@@ -28,6 +28,7 @@ body {
   .window-content {
     background-color: var(--gcs-color-surface-bg);
     font-family: 'Verdana', sans-serif;
+    padding: var(--gga-space-2);
 
     select {
       appearance: none;
