@@ -88,8 +88,8 @@ export namespace GurpsActorModernSheet {
     conditionalModifiers: DisplayConditionalModifier[]
     itemSections: ItemSections
     notes: DisplayNote[]
-    // Uses getter's union return type since it varies between v1/v2 actor models
     moveMode: Actor.OfType<ActorType.Character>['currentMoveMode']
+    moveModes: Actor.SystemOfType<ActorType.Character>['moveV2']['contents']
     resourceTrackers: PreparedTrackerData[]
     hpThresholds: ThresholdDescriptor[]
     fpThresholds: ThresholdDescriptor[]
@@ -204,6 +204,7 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
       reactions: this.actor.system.reactions.map(mod => mod.toDisplayItem()),
       conditionalModifiers: this.actor.system.conditionalmods.map(mod => mod.toDisplayItem()),
       moveMode: this.actor.currentMoveMode,
+      moveModes: actorSystem.moveV2.contents,
       resourceTrackers: prepareTrackerDataForSheet(this.actor),
       hpThresholds: HitPoints.getThresholds(actorSystem.HP.max),
       fpThresholds: Fatigue.getThresholds(actorSystem.FP.max),
@@ -352,9 +353,8 @@ export class GurpsActorModernSheet extends GurpsBaseActorSheet<
       dropdownSelector: '.ms-move-mode-dropdown',
       toggleSelector: '.ms-move-mode-selected',
       optionSelector: '.ms-move-mode-option',
-      onSelect: async (key: string) => {
-        // @ts-expect-error - TypeScript doesn't know that this.actor.system.move[key] exists, but we know it does.
-        await this.actor.update({ 'system._currentMoveModeId': this.actor.system.move[key].id })
+      onSelect: async id => {
+        await this.actor.update({ 'system._currentMoveModeId': id } as Actor.UpdateData)
       },
     })
 

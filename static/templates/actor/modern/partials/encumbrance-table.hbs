@@ -56,8 +56,8 @@
           {{/with}}
         </div>
         <div class="ms-move-mode-options">
-          {{#each system.move as |this key|}}
-          <div class="ms-move-mode-option" data-value="{{key}}">
+          {{#each moveModes}}
+          <div class="ms-move-mode-option" data-value="{{this._id}}">
             <span>{{localize this.mode}}</span>
             <span>(
               {{this.basic}}
