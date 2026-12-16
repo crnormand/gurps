@@ -6,8 +6,8 @@
         {{selectOptions @root.modeChoices selected=selectedMode localize=true}}
         <option value="" {{#if isCustom}}selected{{/if}}>{{localize 'GURPS.moveModeEditor.custom'}}</option>
       </select>
-      <input type="text" data-move-mode-name
-        name="{{move.fieldPath}}.{{move._id}}.mode"
+      <input type="text"
+        data-move-mode-name="{{move.fieldPath}}.{{move._id}}.mode"
         value="{{modeValue}}"
         aria-label="{{localize 'GURPS.moveModeEditor.customName'}}"
         {{#unless isCustom}}hidden{{/unless}}

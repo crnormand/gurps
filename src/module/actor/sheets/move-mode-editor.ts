@@ -140,14 +140,20 @@ class MoveModeEditorV2 extends HandlebarsApplicationMixin(Application)<MoveModeE
         input.hidden = false
         input.focus()
         input.select()
-
-        // Custom is editor state, not a value to persist. Save when the name is edited.
         return
       }
 
       this.#customModes.delete(id)
       input.value = target.value
       input.hidden = true
+      await this.document.update({ [input.dataset.moveModeName!]: target.value })
+      return
+    }
+
+    // The custom name is not a named form control: speed changes must not submit its display value.
+    if (target instanceof HTMLInputElement && target.dataset.moveModeName) {
+      await this.document.update({ [target.dataset.moveModeName]: target.value })
+      return
     }
 
     return super._onChangeForm(formConfig, event)
