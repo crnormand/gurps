@@ -939,7 +939,6 @@
       "clearHint": "Êtes-vous sûr de vouloir effacer tous les mods utilisateur?",
       "inputPlaceholder": "Par exemple : +1 Chance du MJ #toucher #dégâts #jet #combat",
       "noToken": "Aucun Token sélectionné",
-      "refresh": "Actualiser les modificateurs d'effet",
       "setting": "Afficher les modificateurs d'effet",
       "settingHint": "Afficher les modificateurs d'effet au-dessus de la liste des joueurs.",
       "target": "Cible:",

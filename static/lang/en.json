@@ -940,7 +940,6 @@
       "clearHint": "Are you sure you want to clear all User Mods?",
       "inputPlaceholder": "Ex.: +1 GM's Luck #hit #damage #check #combat",
       "noToken": "No token selected",
-      "refresh": "Refresh Effect Modifiers",
       "setting": "Show Effect Modifiers",
       "settingHint": "Show Effect Modifiers above the player list.",
       "target": "Target:",

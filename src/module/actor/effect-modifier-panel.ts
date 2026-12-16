@@ -53,7 +53,6 @@ class EffectModifierPanel extends HandlebarsApplicationMixin(Application)<Modifi
     classes: ['effect-modifiers-app'],
     window: { frame: false, positioned: false },
     actions: {
-      refresh: EffectModifierPanel.#onRefresh,
       add: EffectModifierPanel.#onAdd,
       clear: EffectModifierPanel.#onClear,
     },
@@ -207,12 +206,6 @@ class EffectModifierPanel extends HandlebarsApplicationMixin(Application)<Modifi
     const actor = this.token?.actor
 
     return actor?.isOfType(ActorType.Character) ? actor.system.holderItem : undefined
-  }
-
-  /* ---------------------------------------- */
-
-  static async #onRefresh(this: EffectModifierPanel): Promise<void> {
-    await this.render()
   }
 
   /* ---------------------------------------- */
@@ -375,6 +368,10 @@ export class EffectModifierControl {
     Hooks.on('updateToken', ({ object: token }) => {
       if (token && (token === this.#panel?.token || game.user?.targets.has(token))) this.refresh()
     })
+    Hooks.on('updateScene', (scene, changes) => {
+      if (scene === canvas?.scene && changes.grid) this.refresh()
+    })
+    Hooks.on('canvasReady', () => this.refresh())
 
     const onEffectChange = (effect: ActiveEffect.Implementation) => {
       if (!this.#panel || !effect.parent) return
