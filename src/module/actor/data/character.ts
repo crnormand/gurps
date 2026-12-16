@@ -610,10 +610,7 @@ class CharacterModel extends BaseActorModel<CharacterSchema> {
       }
     }
 
-    //don't know why ts doesn't recognizes the refresh method on the EffectModifierControl type
-    const effectModifierControl = GURPS.EffectModifierControl as any
-
-    effectModifierControl?.refresh()
+    GURPS.EffectModifierControl?.refresh()
 
     function getTokenFromCombat(actor: Actor) {
       //we need to find the token from then combatant, because we don't get the actual token from the actor

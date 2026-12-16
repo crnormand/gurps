@@ -1,9 +1,21 @@
 import { parselink } from '@module/otf/parselink.js'
 
 /**
- * Return html for text, parsing GURPS "links" into <span class="gurplink">XXX</span>.
+ * @overload
  * @param {string | null | undefined} str
- * @param {boolean} [clrdmods=true]
+ * @param {false} [returnActions]
+ * @returns {string}
+ */
+/**
+ * @overload
+ * @param {string | null | undefined} str
+ * @param {boolean} returnActions
+ * @returns {string | ReturnType<typeof parselink>[]}
+ */
+/**
+ * Parse bracketed GURPS links into HTML, or return their parsed actions.
+ * @param {string | null | undefined} str
+ * @param {boolean} [returnActions=false]
  */
 export function gurpslink(str, returnActions = false) {
   if (str === undefined || str === null) return '!!UNDEFINED'

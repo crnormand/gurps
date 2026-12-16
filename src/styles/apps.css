@@ -2323,11 +2323,6 @@ details .popup.square5x4 {
   margin-bottom: 1px;
 }
 
-.modifier-list.me-info {
-  /* max-height: 100px; */
-  overflow-x: auto;
-}
-
 .gga-chat-message .modifier-list li {
   margin-top: 0.35em;
 }
@@ -3031,105 +3026,10 @@ button.quick-roll-button.lg.atk {
     *                                 *
     ***********************************
  */
-.me-info {
-  display: flex;
-  flex-direction: column;
-  border: unset;
-  font-size: 0.85em;
-}
-.me-line:nth-child(even) {
-  background-color: unset;
-}
-
-.me-line {
-  display: flex;
-  flex-direction: row;
-  justify-content: left;
-  align-items: center;
-  margin-right: 10px;
-  margin-bottom: 1px;
-  width: 100%;
-}
-
-.me-link {
-  flex: 2;
-  padding: 4px;
-}
-.me-link.sm {
-  font-size: 0.9em;
-}
 .modifier-list li {
   margin: 2px 0;
   padding: 1px;
 }
-.me-tag,
-.me-at {
-  flex: 1;
-  padding: 4px;
-  text-align: left;
-}
-.me-other-tags,
-.me-tag span,
-.me-at span {
-  text-transform: uppercase;
-  font-size: 0.76em;
-  color: white;
-  border-radius: 4px;
-  padding: 3px 5px;
-}
-
-.me-other-tags {
-  margin-left: 5px;
-}
-
-.me-other-tags,
-.me-tag span {
-  background-color: #772e21;
-  line-height: 220%;
-}
-.me-at.notfound span {
-  background-color: rgba(20, 119, 180, 0.5);
-}
-.me-at.reactions span {
-  background-color: #8f7a12;
-}
-.me-at.conditionalmods span {
-  background-color: rgb(94, 110, 12);
-}
-.me-at.combat span {
-  background-color: #772e21;
-}
-.me-at.custom span {
-  background-color: rgb(38, 31, 29);
-}
-.me-at.melee span {
-  background-color: orangered;
-}
-.me-at.ranged span {
-  background-color: #9a5f16;
-}
-.me-at.skills span,
-.me-at.skill span {
-  background-color: #015401;
-}
-.me-at.spells span,
-.me-at.spell span {
-  background-color: #772e21;
-}
-.me-at.ads span,
-.me-at.feature span {
-  background-color: #6f63d9;
-}
-.me-at.equipment span {
-  background-color: #35713e;
-}
-.me-at.maneuver span {
-  background-color: #c5360b;
-}
-.me-at.active-effect span {
-  background-color: rgba(90, 9, 231, 0.55);
-}
-
 .me-mod-tips {
   margin: 4px;
   width: 100%;
@@ -3138,10 +3038,6 @@ button.quick-roll-button.lg.atk {
 .me-mod-tips span {
   margin-left: 4px;
   font-size: 0.9em;
-}
-.me-head {
-  text-transform: uppercase;
-  font-size: 0.8em;
 }
 #use-tagged-modifiers .flexcol {
   display: flex;
