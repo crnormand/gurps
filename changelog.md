@@ -5,6 +5,7 @@
 ### Bugfixes
 
 - The animated GURPS logo stays on the pause banner after unpausing and pausing again. \#3012
+- Fix Import from GCS with Portrait for Foundry 14.371 -/ #3016
 
 ## Release 0.18.28 16-Dec-2026
 
