@@ -84,6 +84,10 @@ class Maneuver {
     return this._data.img
   }
 
+  get label() {
+    return this._data.label
+  }
+
   get move() {
     return this._data.move
   }

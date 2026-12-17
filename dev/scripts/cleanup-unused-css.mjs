@@ -100,14 +100,6 @@ removeBlock('styles/apps.css', [
     description: 'Removed: .standalonggurpslink and hover/active states (legacy link styling)',
   },
   {
-    pattern: `#token-hud .maneuver-content {\n  position: absolute;\n  left: 65px;\n  top: 50px;\n}`,
-    description: 'Removed: #token-hud .maneuver-content (legacy HUD positioning)',
-  },
-  {
-    pattern: `#token-hud .status-maneuvers {\n  display: grid;\n  padding: 3px;\n  box-sizing: content-box;\n  grid-template-columns: 25px 25px 25px 25px;\n  grid-template-rows: repeat(5, 25px);\n  background: rgba(0, 0, 0, 0.6);\n  box-shadow: 0 0 15px #000;\n  border: 1px solid #333;\n  border-radius: 4px;\n  pointer-events: all;\n}\n\n#token-hud .effect-control {\n  display: inline-flex;\n  align-items: center;\n}\n\n#token-hud .effect-control img {\n  max-height: 25px;\n}\n\n#token-hud .effect-control label {\n  color: white;\n  font-size: small;\n  max-height: 25px;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  white-space: nowrap;\n  line-height: 25px;\n}\n\n#token-hud div.right .control-icon {\n  margin: 5px 0;\n}\n\n#token-hud .status-maneuvers .effect-control.active {\n  opacity: 1;\n}`,
-    description: 'Removed: #token-hud .status-maneuvers and related effect-control (legacy maneuver HUD)',
-  },
-  {
     pattern: `.window-app .window-header .window-title .document-debug-link {\n  display: none;\n}`,
     description: 'Removed: .window-app .window-header .window-title .document-debug-link (debug mode only)',
   },

@@ -6,6 +6,53 @@ import { isCombatActive, isTokenInActiveCombat } from '../game-utils.js'
 import { TokenActions } from '../token-actions.js'
 
 class GurpsToken extends foundry.canvas.placeables.Token {
+  #maneuverIcons = new WeakSet<PIXI.Sprite>()
+
+  /* ---------------------------------------- */
+
+  protected override async _drawEffect(src: string, tint?: PIXI.ColorSource | null): Promise<PIXI.Sprite | undefined> {
+    const icon = await super._drawEffect(src, tint)
+
+    if (
+      icon &&
+      this.actor?.appliedEffects.some(effect => effect.img === src && Combat.Maneuvers.isActiveEffectManeuver(effect))
+    ) {
+      this.#maneuverIcons.add(icon)
+    }
+
+    return icon
+  }
+
+  /* ---------------------------------------- */
+
+  protected override _refreshEffects(): void {
+    // Foundry stores its background graphics and centered overlay on the effect container.
+    const effects = this.effects as (PIXI.Container & { bg: PIXI.Graphics; overlay: PIXI.Sprite | null }) | undefined
+    const maneuver = effects?.children.find(
+      (child): child is PIXI.Sprite =>
+        child instanceof PIXI.Sprite && child !== effects.overlay && this.#maneuverIcons.has(child)
+    )
+
+    if (!effects || !maneuver) return super._refreshEffects()
+
+    // Let Foundry lay out and paint the ordinary icons without reserving a grid slot for the maneuver.
+    effects.removeChild(maneuver)
+
+    try {
+      super._refreshEffects()
+    } finally {
+      effects.addChild(maneuver)
+    }
+
+    const scale = canvas!.dimensions!.uiScale
+    const size = 20 * scale // Match Foundry's status icon dimensions.
+    const insetSize = size - 2 * scale
+
+    maneuver.width = maneuver.height = size
+    maneuver.position.set(Math.max(0, this.document.getSize().width - size), 0)
+    effects.bg.drawRoundedRect(maneuver.x + scale, scale, insetSize, insetSize, 2 * scale)
+  }
+
   /* ---------------------------------------- */
 
   protected override _onCreate(
