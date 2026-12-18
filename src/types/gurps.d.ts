@@ -2,7 +2,7 @@ import { ActionType, AnyAction, MeleeAttackModel, RangedAttackModel } from '@mod
 import { HitLocationEntryV2 } from '@module/actor/data/hit-location-entry.js'
 import { MoveModeV2 } from '@module/actor/data/move-mode.js'
 import { NoteV2 } from '@module/actor/data/note.js'
-import { EffectModifierControl } from '@module/actor/effect-modifier-control.js'
+import { EffectModifierControl } from '@module/actor/effect-modifier-panel.js'
 import { GurpsRange } from '@module/combat/ranges.js'
 import { AttributeBonus } from '@module/features/attribute-bonus.js'
 import { ConditionalModifier } from '@module/features/conditional-modifier.js'
@@ -353,7 +353,7 @@ declare global {
 
     /* ---------------------------------------- */
 
-    EffectModifierControl: typeof EffectModifierControl
+    EffectModifierControl: EffectModifierControl
 
     StatusEffect: {
       lookup(id: string): any

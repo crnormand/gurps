@@ -53,6 +53,7 @@ export function registerCombatSettings(): void {
     onChange: value => {
       console.log(`${SETTING_RANGE_STRATEGY}: ${value}`)
       GURPS.rangeObject.update()
+      GURPS.EffectModifierControl?.refresh()
     },
   })
 
@@ -63,7 +64,7 @@ export function registerCombatSettings(): void {
     config: false,
     type: Boolean,
     default: false,
-    onChange: value => console.log(`${SETTING_USE_SIZE_MODIFIER_DIFFERENCE_IN_MELEE}: ${value}`),
+    onChange: () => GURPS.EffectModifierControl?.refresh(),
   })
 
   game.settings.register(GURPS.SYSTEM_NAME, SETTING_USE_ON_TARGET, {

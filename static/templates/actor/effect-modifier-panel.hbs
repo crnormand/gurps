@@ -1,0 +1,66 @@
+{{#*inline 'modifierRow'}}
+  <li class='me-line'>
+    <span
+      class='me-link'
+      {{#if showSource}}
+        data-item-id='{{itemId}}'
+        data-type='{{itemType}}'
+        {{#if customModifier}}data-custom-modifier='{{customModifier}}'{{/if}}
+      {{/if}}
+    >{{{link}}}</span>
+    {{#if (or showSource tags.length)}}
+      <span class='me-badges'>
+        {{#if showSource}}
+          <span class='me-at {{itemType}}'>{{itemName}}</span>
+        {{/if}}
+        {{#each tags}}
+          <span>{{this}}</span>
+        {{/each}}
+      </span>
+    {{/if}}
+  </li>
+{{/inline}}
+
+{{#*inline 'modifierList'}}
+  <ul class='plain'>
+    {{#each modifiers}}
+      {{> modifierRow showSource=../showSource}}
+    {{/each}}
+  </ul>
+{{/inline}}
+
+<div>
+  <header class='effect-modifier-header'>
+    <strong>{{localize 'GURPS.effectModifiers.title'}}</strong>
+    <button
+      type='button'
+      class='icon fa-solid fa-plus'
+      data-action='add'
+      data-tooltip
+      aria-label='{{localize "GURPS.effectModifiers.add"}}'
+      {{#unless canEdit}}disabled{{/unless}}
+    ></button>
+    <button
+      type='button'
+      class='icon fa-solid fa-trash'
+      data-action='clear'
+      data-tooltip
+      aria-label='{{localize "GURPS.effectModifiers.clear"}}'
+      {{#unless canEdit}}disabled{{/unless}}
+    ></button>
+  </header>
+  <div class='effect-modifier-content'>
+    <div class='effect-modifier-selected'>{{selected}}</div>
+    {{#if selfmodifiers}}
+      {{> modifierList modifiers=selfmodifiers showSource=true}}
+    {{/if}}
+    {{#if targetmodifiers}}
+      <div class='me-head'>{{localize 'GURPS.effectModifiers.targeted'}}</div>
+      {{> modifierList modifiers=targetmodifiers}}
+    {{/if}}
+    {{#each targets}}
+      <div class='me-head'>{{localize 'GURPS.effectModifiers.target'}} {{name}}</div>
+      {{> modifierList modifiers=targetmodifiers}}
+    {{/each}}
+  </div>
+</div>

@@ -608,6 +608,7 @@ export function initializeSettings() {
       }),
       onChange: /** @param {TaggedModifiersSettings} value */ async function (value) {
         console.log(`Tagged Modifiers configuration : ${JSON.stringify(value)}`)
+        GURPS.EffectModifierControl?.refresh()
 
         if (value.autoAdd) {
           // Automatically set the "show-confirmation-roll-dialog" to true if autoAdd is enabled.

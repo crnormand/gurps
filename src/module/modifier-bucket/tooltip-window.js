@@ -123,7 +123,7 @@ export default class ModifierBucketEditor extends Application {
       let target = this.convertModifiers(GURPS.LastActor.system.conditions.target.modifiers)
 
       if (target.length > 0) {
-        data.currentmods.push(horiz(game.i18n.localize('GURPS.targetedModifiers')))
+        data.currentmods.push(horiz(game.i18n.localize('GURPS.effectModifiers.targeted')))
         target.forEach(modifierText => data.currentmods.push(modifierText))
       }
 
