@@ -619,6 +619,20 @@ class GCATrait extends GCASchemaBlock<GCATraitSchema> {
       GCAModifier._primitiveFieldsFromXML(node as HTMLElement, GCAModifier._schemaFields<GCAModifierSchema>())
     )
 
+    data.bonuses =
+      (xml.querySelectorAll(':scope > bonuses') ?? [].length > 0)
+        ? Array.from(xml.querySelector(':scope > bonuses')?.querySelectorAll('bonus') ?? []).map(node =>
+            GCABonus.fromXML(node as HTMLElement)
+          )
+        : []
+
+    data.conditionals =
+      (xml.querySelectorAll(':scope > conditionals') ?? [].length > 0)
+        ? Array.from(xml.querySelector(':scope > conditionals')?.querySelectorAll('bonus') ?? []).map(node =>
+            GCABonus.fromXML(node as HTMLElement)
+          )
+        : []
+
     return new this(data)
   }
 
