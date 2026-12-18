@@ -261,6 +261,16 @@ class GurpsBaseActorSheet<
           parsed.action.type === OtfActionType.derivedDamage ||
           parsed.action.type === OtfActionType.attackDamage
 
+        if (!isDamageRoll) {
+          return GURPS.whisperOtfToOwner(
+            parsed.action.orig || '',
+            parsed.action.overridetxt || null,
+            event,
+            false,
+            this.actor
+          )
+        }
+
         return GURPS.resolveDamageRoll(
           event,
           this.actor,
