@@ -463,7 +463,7 @@ declare global {
     /* ---------------------------------------- */
 
     resolveDamageRoll: (
-      event: Event,
+      event: PointerEvent,
       actor: Actor.Implementation,
       otf: string,
       overridetxt: string | null,
@@ -486,6 +486,7 @@ declare global {
       margin: number
       failure: boolean
       seventeen: boolean
+      rofrcl?: number
     }
 
     lastTargetedRolls: Record<

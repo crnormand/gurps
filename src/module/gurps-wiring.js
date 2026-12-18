@@ -197,7 +197,7 @@ export default class GurpsWiring {
     let element = event.currentTarget ?? event.target
     let action = element.dataset?.action // If we have already parsed
 
-    if (action) action = JSON.parse(atou(action))
+    if (action && action !== 'rollOtf') action = JSON.parse(atou(action))
     else action = parselink(element.innerText, desc).action
 
     if (!action && element.dataset?.otf) action = parselink(element.dataset.otf, desc).action
