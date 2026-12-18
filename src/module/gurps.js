@@ -654,17 +654,6 @@ if (!globalThis.GURPS) {
   })
 
   Hooks.once('ready', async function () {
-    const pauseImage = document.querySelector('#pause img')
-
-    if (pauseImage) {
-      let src = game.i18n.lang == 'pt_br' ? 'systems/gurps/assets/gurps4e-br.webp' : 'systems/gurps/assets/gurps4e.webp'
-
-      pauseImage.src = src
-      pauseImage.style.width = '150px'
-      pauseImage.style.height = '50px'
-      pauseImage.style.opacity = '0.6'
-    }
-
     // Run any needed migrations.
     await Migrator.migrateWorld()
 
@@ -964,7 +953,7 @@ if (!globalThis.GURPS) {
 }
 
 // TODO Move to a new 'chat' module?
-const buildCommandFromDragData = function (data) {
+function buildCommandFromDragData(data) {
   let cmd = ''
 
   if (data.encodedAction) {
@@ -996,7 +985,7 @@ const buildCommandFromDragData = function (data) {
 }
 
 // TODO Move to a new 'bucket' module?
-const handleChatLogDrop = function (event) {
+function handleChatLogDrop(event) {
   event.preventDefault()
   if (event.originalEvent) event = event.originalEvent
   const data = JSON.parse(event.dataTransfer.getData('text/plain'))
@@ -1014,7 +1003,7 @@ const handleChatLogDrop = function (event) {
 }
 
 // TODO Move to a new 'bucket' module?
-const handleChatInputDrop = function (event) {
+function handleChatInputDrop(event) {
   event.preventDefault()
   if (event.originalEvent) event = event.originalEvent
   const data = JSON.parse(event.dataTransfer.getData('text/plain'))
@@ -1026,7 +1015,7 @@ const handleChatInputDrop = function (event) {
   }
 }
 
-const showGURPSCopyright = function () {
+function showGURPSCopyright() {
   CONFIG.ChatMessage.documentClass.create({
     content: `
 <div id="GURPS-LEGAL" style='font-size:85%'>${game.system.title}</div>
