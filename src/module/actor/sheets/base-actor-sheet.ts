@@ -264,7 +264,6 @@ class GurpsBaseActorSheet<
         return GURPS.resolveDamageRoll(
           event,
           this.actor,
-          // parsed.action.orig === 'rollOtf' || !parsed.action.orig ? '' : parsed.action.orig,
           parsed.action.orig || '',
           parsed.action.overridetxt || null,
           game.user?.isGM ?? false,
