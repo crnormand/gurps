@@ -724,7 +724,7 @@ Portrait will not be imported.`
           //we need to add a qualifier to the situation if the bonus is appealing or unappealing, since otherwise GGA will aggregate the bonus with other bonuses that have the same situation, which is not what we want.
           const qualifier =
             bonus.targetname === 'appealing'
-              ? 'with those attracted to members of your sex '
+              ? (game.i18n?.localize('GURPS.reactionModifier.attractiveSex') ?? '')
               : bonus.notes
                 ? `${bonus.notes} `
                 : ''
@@ -734,7 +734,7 @@ Portrait will not be imported.`
             {
               _id,
               modifier: amount,
-              situation: ` ${qualifier}from '${item.name}'`,
+              situation: qualifier,
               modifierTags: '',
             },
           ]
@@ -749,7 +749,6 @@ Portrait will not be imported.`
 
           const amount = bonus.value
 
-          //we need to add a qualifier to the situation if the bonus is appealing or unappealing, since otherwise GGA will aggregate the bonus with other bonuses that have the same situation, which is not what we want.
           const qualifier = bonus.notes ? ` ${bonus.notes}` : ''
 
           return [
@@ -757,7 +756,7 @@ Portrait will not be imported.`
             {
               _id,
               modifier: amount,
-              situation: ` to ${bonus.targetname}${qualifier} from '${item.name}'`,
+              situation: game.i18n?.localize('GURPS.reactionModifier.to', { thing: bonus.targetname, qualifier }),
               modifierTags: '',
             },
           ]
