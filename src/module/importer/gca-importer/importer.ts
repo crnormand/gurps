@@ -749,7 +749,7 @@ Portrait will not be imported.`
 
           const amount = bonus.value
 
-          const qualifier = bonus.notes ? ` ${bonus.notes}` : ''
+          const qualifier = bonus.notes ? `${bonus.notes}` : ''
 
           return [
             _id,

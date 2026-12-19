@@ -619,19 +619,13 @@ class GCATrait extends GCASchemaBlock<GCATraitSchema> {
       GCAModifier._primitiveFieldsFromXML(node as HTMLElement, GCAModifier._schemaFields<GCAModifierSchema>())
     )
 
-    data.bonuses =
-      (xml.querySelectorAll(':scope > bonuses') ?? [].length > 0)
-        ? Array.from(xml.querySelector(':scope > bonuses')?.querySelectorAll('bonus') ?? []).map(node =>
-            GCABonus.fromXML(node as HTMLElement)
-          )
-        : []
+    data.bonuses = Array.from(xml.querySelector(':scope > bonuses')?.querySelectorAll('bonus') ?? []).map(node =>
+      GCABonus.fromXML(node as HTMLElement)
+    )
 
-    data.conditionals =
-      (xml.querySelectorAll(':scope > conditionals') ?? [].length > 0)
-        ? Array.from(xml.querySelector(':scope > conditionals')?.querySelectorAll('bonus') ?? []).map(node =>
-            GCABonus.fromXML(node as HTMLElement)
-          )
-        : []
+    data.conditionals = Array.from(xml.querySelector(':scope > conditionals')?.querySelectorAll('bonus') ?? []).map(
+      node => GCABonus.fromXML(node as HTMLElement)
+    )
 
     return new this(data)
   }
@@ -941,19 +935,13 @@ class GCACharacter extends GCASchemaBlock<GCACharacterSchema> {
       GCABodyItem.fromXML(node as HTMLElement)
     )
 
-    data.tags =
-      (xml.querySelectorAll(':scope > tags') ?? [].length > 0)
-        ? Array.from(xml.querySelector(':scope > tags')?.querySelectorAll('extendedtag') ?? []).map(node =>
-            GCAUnknownTag.fromXML(node as HTMLElement)
-          )
-        : []
+    data.tags = Array.from(xml.querySelector(':scope > tags')?.querySelectorAll('extendedtag') ?? []).map(node =>
+      GCAUnknownTag.fromXML(node as HTMLElement)
+    )
 
-    data.messages =
-      (xml.querySelectorAll(':scope > messages') ?? [].length > 0)
-        ? Array.from(xml.querySelector(':scope > messages')?.querySelectorAll('message') ?? []).map(node =>
-            GCAMessage.fromXML(node as HTMLElement)
-          )
-        : []
+    data.messages = Array.from(xml.querySelector(':scope > messages')?.querySelectorAll('message') ?? []).map(node =>
+      GCAMessage.fromXML(node as HTMLElement)
+    )
 
     data.hitlocationtable = {
       ...this._primitiveFieldsFromXML(
@@ -1055,26 +1043,17 @@ class GCACharacter extends GCASchemaBlock<GCACharacterSchema> {
       }
     ) as AnyMutableObject[]
 
-    data.categories =
-      (xml.querySelectorAll(':scope > categories') ?? [].length > 0)
-        ? Array.from(xml.querySelector(':scope > categories')?.querySelectorAll(':scope > category') ?? []).map(node =>
-            GCACategory.fromXML(node as HTMLElement)
-          )
-        : []
+    data.categories = Array.from(
+      xml.querySelector(':scope > categories')?.querySelectorAll(':scope > category') ?? []
+    ).map(node => GCACategory.fromXML(node as HTMLElement))
 
-    data.symbols =
-      (xml.querySelectorAll(':scope > symbols') ?? [].length > 0)
-        ? Array.from(xml.querySelector(':scope > symbols')?.querySelectorAll(':scope > symbol') ?? []).map(node =>
-            GCAFlagSymbol.fromXML(node as unknown as HTMLElement)
-          )
-        : []
+    data.symbols = Array.from(xml.querySelector(':scope > symbols')?.querySelectorAll(':scope > symbol') ?? []).map(
+      node => GCAFlagSymbol.fromXML(node as unknown as HTMLElement)
+    )
 
-    data.bonusclasses =
-      (xml.querySelectorAll(':scope > bonusclasses') ?? [].length > 0)
-        ? Array.from(xml.querySelector(':scope > bonusclasses')?.querySelectorAll(':scope > bonusclass') ?? []).map(
-            node => GCABonusClass.fromXML(node as HTMLElement)
-          )
-        : []
+    data.bonusclasses = Array.from(
+      xml.querySelector(':scope > bonusclasses')?.querySelectorAll(':scope > bonusclass') ?? []
+    ).map(node => GCABonusClass.fromXML(node as HTMLElement))
 
     return new this(data, { strict: false })
   }
