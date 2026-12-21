@@ -1,88 +1,48 @@
-/**
- * The modifier pattern is signed, where the sign may be one of the following: +, - (ASCII hyphen-minus), – (en dash), − (unicode minus), or ‐ (unicode hyphen).
- */
-export const DICE_PATTERN =
-  /^\s*(?<count>\d+)(?<d>[dD])(?<sides>\d+)?\s*(?<mod>[+\-\u2010\u2013\u2212]\d+)?\s*(?<mult>[✕xX]\s*\d+)?\s*$/
-
-export type DiceData = {
-  count: number
-  sides: number
-  modifier: number
-  multiplier: number
-}
-
-// TODO: Consider using this function everywhere we need to validate a dice string.
+import { DiceValidationError, type DicePlusAdds } from '@rules/dice.js'
+import { parse, SyntaxError as DiceSyntaxError } from '@rules/parser/dice-parser.js'
 
 /**
  * Validate a dice string in the format of "XdY+Z✕A" where X is the number of dice, Y is the number of sides, and Z is
  * an optional modifier and A is an optional multiplier. 'X' is required and must be a positive integer, 'Y' is
  * optional and must be a positive integer if provided, and 'Z' is optional and can be either positive or negative.
+ * The multiplier accepts x, X, ✕, ×, or * and must be positive. Whitespace is allowed between terms and after the
+ * multiplier symbol. An optional trailing ! sets the minimum flag.
  */
 export function diceValidate(dice: string, _options = {}): boolean {
-  if (typeof dice !== 'string') {
-    return false
-  }
-
-  const normalizedDice = dice.trim()
-  const match = normalizedDice.match(DICE_PATTERN)
-
-  if (!match) {
-    return false
-  }
-
-  if (match.groups!.count && parseInt(match.groups!.count) <= 0) {
-    return false
-  }
-
-  if (match.groups!.sides && parseInt(match.groups!.sides) <= 0) {
-    return false
-  }
-
-  return true
+  return diceParse(dice) !== null
 }
 
 /**
  * Parse a dice string in the format of "XdY+Z✕A" where X is the number of dice, Y is the number of sides, and Z is
  * an optional modifier and A is an optional multiplier. 'X' is required and must be a positive integer, 'Y' is
  * optional and must be a positive integer if provided, and 'Z' is optional and can be either positive or negative.
+ * The multiplier accepts x, X, ✕, ×, or * and must be positive. Whitespace is allowed between terms and after the
+ * multiplier symbol. An optional trailing ! sets the minimum flag.
  *
  * @param dice
- * @returns {DiceData | null} An object containing the count, sides, modifier, and multiplier if the input is valid, or
- *   null if the input is invalid.
+ * @returns {DicePlusAdds | null} A DicePlusAdds instance if the input is valid, or null if it is invalid.
  */
-export function diceParse(dice: string): DiceData | null {
+export function diceParse(dice: string): DicePlusAdds | null {
   if (typeof dice !== 'string') {
     return null
   }
 
-  const normalizedDice = dice.trim()
-  const match = normalizedDice.match(DICE_PATTERN)
+  try {
+    return parse(dice)
+  } catch (error) {
+    if (error instanceof DiceSyntaxError || error instanceof DiceValidationError) {
+      return null
+    }
 
-  if (!match) {
-    return null
+    throw error
   }
-
-  const count = match.groups!.count ? parseInt(match.groups!.count, 10) : 1
-  const sides = match.groups!.sides ? parseInt(match.groups!.sides, 10) : 6
-
-  if (count <= 0 || sides <= 0) {
-    return null
-  }
-
-  const modifierValue = match.groups!.mod?.replace(/[\u2010\u2013\u2212]/g, '-') ?? '0'
-  const modifier = parseInt(modifierValue.replace(/\s+/g, ''), 10)
-
-  const multiplierValue = match.groups!.mult?.replace(/^[✕xX]\s*/, '') ?? '1'
-  const multiplier = parseInt(multiplierValue, 10)
-
-  return { count, sides, modifier, multiplier }
 }
 
 /**
  * Normalize a dice string by parsing it and then reformatting it in a consistent way. The normalized format will be
  * "XdY+Z✕A" where X is the number of dice, Y is the number of sides, Z is the modifier (if any), and A is the
  * multiplier (if any). Modifiers will be normalized to use lowercase 'd', '+' for positive values and '-' for negative
- * values, and multipliers will be normalized to use '✕'.
+ * values, multipliers will be normalized to use '✕', and a minimum flag will be retained as a trailing '!'.
  *
  * @param dice
  * @returns {string | null} A normalized dice string if the input is valid, or null if the input is invalid.
@@ -98,7 +58,8 @@ export function diceNormalize(dice: string, useGurpsFormat = true): string | nul
     parsedDice.modifier > 0 ? `+${parsedDice.modifier}` : parsedDice.modifier < 0 ? `${parsedDice.modifier}` : ''
   const multiplier = parsedDice.multiplier !== 1 ? `✕${parsedDice.multiplier}` : ''
 
-  const sides = useGurpsFormat && parsedDice.sides === 6 ? '' : parsedDice.sides
+  const sides = useGurpsFormat && parsedDice.faces === 6 ? '' : parsedDice.faces
+  const minimum = parsedDice.minimum ? '!' : ''
 
-  return `${parsedDice.count}d${sides}${modifier}${multiplier}`
+  return `${parsedDice.number}d${sides}${modifier}${multiplier}${minimum}`
 }

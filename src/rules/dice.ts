@@ -1,3 +1,5 @@
+import { parse, SyntaxError as DiceSyntaxError } from './parser/dice-parser.js'
+
 export interface DiceData {
   number: number
   modifier: number | undefined
@@ -7,6 +9,8 @@ export interface DiceData {
 
 export const MINUS = '−'
 export const MULTIPLY = '×'
+
+export class DiceValidationError extends Error {}
 
 // B9: Dice+Adds System
 // To figure combat damage, and for many other things, GURPS uses the “dice+adds” system. If a weapon does “4d+2”
@@ -20,21 +24,21 @@ export const MULTIPLY = '×'
 // For really huge numbers, dice can be multiplied. For example, "2dx10" means "roll 2 dice and multiply by 10."
 export class DicePlusAdds {
   private readonly data: DiceData
-  private readonly minimum: boolean
+  readonly minimum: boolean
   private readonly flavorText: string
 
   constructor(data: DiceData, minimum = false, flavorText?: string) {
     // Prevent bad data...
     if (data.number < 1) {
-      throw new Error('Number of dice must be at least 1')
+      throw new DiceValidationError('Number of dice must be at least 1')
     }
 
     if (data.faces !== undefined && data.faces < 1) {
-      throw new Error('Number of faces must be at least 1')
+      throw new DiceValidationError('Number of faces must be at least 1')
     }
 
     if (data.multiplier !== undefined && data.multiplier < 1) {
-      throw new Error('Multiplier must be at least 1')
+      throw new DiceValidationError('Multiplier must be at least 1')
     }
 
     this.data = data
@@ -76,7 +80,7 @@ export class DicePlusAdds {
     const minimumStr = this.minimum ? '!' : ''
     const flavorTextStr = this.flavorText ? `"${this.flavorText}" ` : ''
 
-    // E.g., "Flavor Text" 2d6!−3×5
+    // E.g., "Flavor Text" 2d6−3×5!
     return flavorTextStr + ` ${this.number}d${facesStr}${modifierStr}${multiplierStr}${minimumStr}`.trim()
   }
 
@@ -118,17 +122,14 @@ export namespace Dice {
    * @returns
    */
   export function factory(value: string): DicePlusAdds {
-    const match = value.match(/^(?<number>\d+)d(?<faces>\d+)?(?<modifier>[+\-−]\d+)?(?<multiplier>[xX*×]\d+)?$/)
+    try {
+      return parse(value)
+    } catch (error) {
+      if (error instanceof DiceSyntaxError) {
+        throw new Error('Invalid dice format')
+      }
 
-    if (!match) {
-      throw new Error('Invalid dice format')
+      throw error
     }
-
-    const number = parseInt(match.groups!.number, 10)
-    const faces = match.groups!.faces ? parseInt(match.groups!.faces, 10) : undefined
-    const modifier = match.groups!.modifier ? parseInt(match.groups!.modifier.replace(MINUS, '-'), 10) : undefined
-    const multiplier = match.groups!.multiplier ? parseInt(match.groups!.multiplier.slice(1), 10) : undefined
-
-    return new DicePlusAdds({ number, faces, modifier, multiplier })
   }
 }

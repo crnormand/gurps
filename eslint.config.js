@@ -149,7 +149,16 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   eslintConfigPrettier,
   {
-    ignores: ['dist/', 'node_modules/', 'lib/', 'src/lib/', 'build/', 'scripts/', '.history/'],
+    ignores: [
+      'dist/',
+      'node_modules/',
+      'lib/',
+      'src/lib/',
+      'src/rules/parser/dice-parser.js',
+      'build/',
+      'scripts/',
+      '.history/',
+    ],
   },
   {
     languageOptions: {
