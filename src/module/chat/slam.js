@@ -3,10 +3,9 @@
 import { ChatProcessors } from '@module/chat.js'
 import selectTarget from '@module/util/select-target.js'
 import { isValidDiceTerm } from '@util/damage-utils.js'
-import { generateUniqueId, isNiceDiceEnabled } from '@util/utilities.js'
 
 import ChatProcessor from './chat-processor.js'
-import { SlamCalculator } from './slam-calc.js'
+import { calculateSlam } from './slam-calc.js'
 
 /**
  * Handle the '/slam' command. Must have a selected actor.
@@ -57,41 +56,32 @@ export default class SlamChatProcessor extends ChatProcessor {
 
 // TODO: Convert to ApplicationV2
 class SlamCalculatorForm extends FormApplication {
-  static process(actor, target) {
-    let calc = new SlamCalculatorForm(actor, target)
+  static process(attackerToken, targetToken) {
+    let calc = new SlamCalculatorForm(attackerToken, targetToken)
 
     calc.render(true)
   }
 
   /**
    * Construct the dialog.
-   * @param {Token} attacker
-   * @param {Token} target
+   * @param {Token} attackerToken
+   * @param {Token} targetToken
    * @param {*} options
    */
-  constructor(attacker, target, options = {}) {
+  constructor(attackerToken, targetToken, options = {}) {
     super(options)
 
-    this._attacker = attacker
-    this._target = target
+    this._attackerToken = attackerToken
+    this._targetToken = targetToken
 
-    this._calculator = new SlamCalculator({
-      generateUniqueId: generateUniqueId,
-      sizeAndSpeedRangeTable: GURPS.SSRT,
-      isNiceDiceEnabled: isNiceDiceEnabled,
-      roll: Roll,
-      localize: text => game.i18n.localize(text), //must warp the function in a closure to avoid the "this" context being lost when called from the calculator
-      format: (text, data) => game.i18n.format(text, data), //must warp the function in a closure to avoid the "this" context being lost when called from the calculator
-    })
+    this._attackerHp = attackerToken ? attackerToken.actor.system.HP.max : 10
+    this._attackerSpeed = attackerToken ? parseInt(attackerToken.actor.system.basicmove.value) : 5
 
-    this._attackerHp = attacker ? attacker.actor.system.HP.max : 10
-    this._attackerSpeed = attacker ? parseInt(attacker.actor.system.basicmove.value) : 5
-
-    this._targetHp = target ? target.actor.system.HP.max : 10
+    this._targetHp = targetToken ? targetToken.actor.system.HP.max : 10
     this._targetSpeed = 0
 
-    this._attackerThr = attacker ? attacker.actor.system.thrust : '1d-5'
-    this._targetThr = target ? target.actor.system.thrust : '1d-5'
+    this._attackerThr = attackerToken ? attackerToken.actor.system.thrust : '1d-5'
+    this._targetThr = targetToken ? targetToken.actor.system.thrust : '1d-5'
 
     this._isAoAStrong = false
     this._useDFRPGRules = true
@@ -113,9 +103,9 @@ class SlamCalculatorForm extends FormApplication {
   getData(options) {
     const data = super.getData(options)
 
-    data.attackerToken = this._attacker
-    data.targetToken = this._target || { name: game.i18n.localize('GURPS.target') }
-    data.isRealTarget = !!this._target
+    data.attackerToken = this._attackerToken
+    data.targetToken = this._targetToken || { name: game.i18n.localize('GURPS.target') }
+    data.isRealTarget = !!this._targetToken
 
     data.attackerHp = this._attackerHp
     data.attackerSpeed = this._attackerSpeed
@@ -140,7 +130,7 @@ class SlamCalculatorForm extends FormApplication {
   }
 
   _updateObject() {
-    this._calculator.process(this.getData())
+    calculateSlam(this.getData())
   }
 
   /** @override */

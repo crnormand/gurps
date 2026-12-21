@@ -449,7 +449,7 @@ declare global {
     /* ---------------------------------------- */
 
     SSRT: {
-      getModifier(yards: number): number
+      linearMeasurementToSpeedRange(yards: number): number
     }
 
     /* ---------------------------------------- */
