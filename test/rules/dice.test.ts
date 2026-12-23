@@ -274,6 +274,38 @@ describe('Dice', () => {
         expect(flavoredMinDice.toString()).toBe(`"Test Flavor" 2d+3!`)
         expect(flavoredMinDice.formula()).toBe('(2d6 + 3)[Test Flavor]')
       })
+
+      it('handles the minimum flag with multiplier correctly', () => {
+        const dice = Dice.factory('2d6*5')
+        const minDice = dice.setMinimum(true)
+
+        expect(minDice.toString()).toBe(`2d${MULTIPLY}5!`)
+        expect(minDice.formula()).toBe('2d6 * 5')
+      })
+
+      it('handles the minimum flag with multiplier and flavor text correctly', () => {
+        const dice = Dice.factory('2d6*5')
+        const flavoredMinDice = dice.setFlavorText('Test Flavor').setMinimum(true)
+
+        expect(flavoredMinDice.toString()).toBe(`"Test Flavor" 2d${MULTIPLY}5!`)
+        expect(flavoredMinDice.formula()).toBe('(2d6 * 5)[Test Flavor]')
+      })
+
+      it('handles the minimum flag with flavor text and multiplier correctly', () => {
+        const dice = Dice.factory('2d6*5')
+        const flavoredMinDice = dice.setFlavorText('Test Flavor').setMinimum(true)
+
+        expect(flavoredMinDice.toString()).toBe(`"Test Flavor" 2d${MULTIPLY}5!`)
+        expect(flavoredMinDice.formula()).toBe('(2d6 * 5)[Test Flavor]')
+      })
+
+      it('handles the minimum flag with no modifier correctly', () => {
+        const dice = Dice.factory('2d6')
+        const minDice = dice.setMinimum(true)
+
+        expect(minDice.toString()).toBe('2d!')
+        expect(minDice.formula()).toBe('2d6')
+      })
     })
 
     describe('failure modes', () => {

@@ -81,41 +81,6 @@ describe('Slams', () => {
       })
     })
 
-    describe('...you can use All-Out Attack (Strong) to increase your damage', () => {
-      it('all-out attack (strong), +2 ', () => {
-        attacker = {
-          ...attacker,
-          maneuver: {
-            modifyDamage: (damage: DamageRoll) => allOutAttackStrong(damage),
-          },
-        } as Combat.SlamParticipant
-
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 2)
-
-        expect(result.attackerDamage.numberDice).toBe(1)
-        expect(result.attackerDamage.modifier).toBe(1) // -1 base + 2 from maneuver
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-3)
-      })
-
-      it('all-out attack (strong), +1 per die', () => {
-        attacker = {
-          ...attacker,
-          damageThrust: Dice.factory('3d+1'),
-          maneuver: {
-            modifyDamage: (damage: DamageRoll) => allOutAttackStrong(damage),
-          },
-        } as Combat.SlamParticipant
-
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 2)
-
-        expect(result.attackerDamage.numberDice).toBe(3)
-        expect(result.attackerDamage.modifier).toBe(2)
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-3)
-      })
-    })
-
     describe('...Shield Rushes work like slams but require a shield. Add the shield’s Defense Bonus (+1 to +3) to your damage roll and subtract it from your target’s damage roll.', () => {
       it('shield rush with +2 defense bonus', () => {
         attacker = {
@@ -132,13 +97,72 @@ describe('Slams', () => {
       })
     })
   })
+
+  describe('GURPS standard slam rules', () => {
+    it('standard slam damage calculation', () => {
+      expect(Combat.calculateSlamDamageRollsGURPS).toBeDefined()
+    })
+
+    describe('attacker inflicts damage based on hit points and velocity', () => {
+      let attacker: Combat.SlamParticipant
+      let defender: Combat.SlamParticipant
+
+      beforeEach(() => {
+        attacker = {
+          hitPoints: 10,
+          get damageThrust() {
+            return Dice.factory('1d')
+          },
+          get shieldBonus() {
+            return 0
+          },
+        }
+
+        defender = {
+          hitPoints: 10,
+          get damageThrust() {
+            return Dice.factory('1d')
+          },
+          get shieldBonus() {
+            return 0
+          },
+        }
+      })
+
+      it.each([
+        [2, 1, -3, 1, -3],
+        [5, 1, -2, 1, -2],
+        [6, 1, -1, 1, -1],
+        [10, 1, 0, 1, 0],
+      ])(
+        'calculates damage at velocity %i',
+        (velocity, attackerDice, attackerModifier, defenderDice, defenderModifier) => {
+          const result = Combat.calculateSlamDamageRollsGURPS(attacker, defender, velocity)
+
+          expect(result.attackerDamage.numberDice).toEqual(attackerDice)
+          expect(result.attackerDamage.modifier).toEqual(attackerModifier)
+          expect(result.defenderDamage.numberDice).toEqual(defenderDice)
+          expect(result.defenderDamage.modifier).toEqual(defenderModifier)
+        }
+      )
+
+      it.each([
+        [20, 15, 6, 1, 0, 1, -1],
+        [20, 15, 10, 2, 0, 2, 0],
+        [20, 14, 10, 2, 0, 1, 0],
+      ])(
+        'calculates damage at velocity %i with hit points %i',
+        (attackerHP, defenderHP, velocity, attackerDice, attackerModifier, defenderDice, defenderModifier) => {
+          attacker = { ...attacker, hitPoints: attackerHP }
+          defender = { ...defender, hitPoints: defenderHP }
+          const result = Combat.calculateSlamDamageRollsGURPS(attacker, defender, velocity)
+
+          expect(result.attackerDamage.numberDice).toEqual(attackerDice)
+          expect(result.attackerDamage.modifier).toEqual(attackerModifier)
+          expect(result.defenderDamage.numberDice).toEqual(defenderDice)
+          expect(result.defenderDamage.modifier).toEqual(defenderModifier)
+        }
+      )
+    })
+  })
 })
-
-function allOutAttackStrong(damage: DamageRoll): DamageRoll {
-  // +2 to damage — or +1 damage per die, if that would be better
-  if (damage.numberDice > 1) {
-    return damage.add(damage.numberDice)
-  }
-
-  return damage.add(2)
-}

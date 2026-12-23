@@ -2,7 +2,6 @@
  * Rules and calculations for Slams, Tramples, and Overruns in GURPS.
  */
 import { DicePlusAdds } from '@rules/dice.js'
-import { Maneuver } from '@rules/maneuvers/maneuver.js'
 import { sizeSpeedRangeTable } from '@rules/tables/size-speed-range-table.js'
 
 import { DamageRoll } from '../damage/damage-roll.js'
@@ -13,9 +12,17 @@ export namespace Combat {
     defenderDamage: DamageRoll
   }
 
+  export interface DamageBonus {
+    number: number
+    perDice: boolean
+  }
+
   export interface SlamParticipant {
+    // Hit Point maximum of the participant.
+    get hitPoints(): number
     get damageThrust(): DicePlusAdds
-    get maneuver(): Maneuver
+
+    // Shield Defensive Bonus (DB) of the participant if he is using Shield Rush.
     get shieldBonus(): number
   }
 
@@ -24,6 +31,58 @@ export namespace Combat {
   export interface SlamResult {
     attackerResult: SlamEffectType
     targetResult: SlamEffectType
+  }
+
+  // B371: Unarmed Combat — Slam
+  //
+  // Attacker inflicts dice equal to his (HP × velocity)/100; defender inflicts dice equal to his (HP × velocity)/100.
+  // For both, “velocity” is usually the number of yards the Attacker moved this turn – but in a head-on collision, add
+  // the distance the Defender moved toward the Attacker on his last turn. If damage is less than 1d, treat fractions
+  // up to 0.25 as 1d-3, fractions up to 0.5 as 1d-2, and any larger fraction as 1d-1. Otherwise, round fractions of
+  // 0.5 or more up to a full die. The attacker adds any damage bonuses for skill (Brawling or Sumo Wrestling) or
+  // All-Out Attack (Strong); the Defender does not.
+  export function calculateSlamDamageRollsGURPS(
+    attacker: SlamParticipant,
+    defender: SlamParticipant,
+    velocity: number
+  ) {
+    const attackerDamageRoll = calculateDamageRoll(attacker, velocity)
+
+    return {
+      attackerDamage: attackerDamageRoll,
+      defenderDamage: calculateDamageRoll(defender, velocity),
+    }
+
+    function calculateDamageRoll(participant: SlamParticipant, velocity: number): DamageRoll {
+      // Inflicts dice equal to his (HP × velocity)/100
+      const product = (participant.hitPoints * velocity) / 100
+
+      let numberDice = Math.floor(product)
+      const fraction = product - numberDice
+      let modifier = 0
+
+      // If damage is less than 1d ...
+      if (numberDice === 0) {
+        numberDice = 1
+
+        // ...treat fractions up to 0.25 as 1d-3...
+        if (fraction <= 0.25) modifier = -3
+        // ...fractions up to 0.5 as 1d-2...
+        else if (fraction <= 0.5) modifier = -2
+        // ...and any larger fraction as 1d-1.
+        else modifier = -1
+      } else {
+        // Otherwise, round fractions of 0.5 or more up to a full die.
+        numberDice = fraction >= 0.5 ? numberDice + 1 : numberDice
+      }
+
+      const damageRoll = new DamageRoll(
+        new DicePlusAdds({ number: numberDice, modifier: modifier }),
+        DamageRoll.CRUSHING
+      )
+
+      return damageRoll
+    }
   }
 
   // DFE40: Slams, Tramples, and Overruns.
@@ -51,9 +110,6 @@ export namespace Combat {
 
     attackerDamage = attackerDamage.add(sizeModifier)
     defenderDamage = defenderDamage.add(sizeModifier)
-
-    // The Attacker can use All-Out Attack (Strong) to increase their damage.
-    attackerDamage = attacker.maneuver.modifyDamage(attackerDamage)
 
     // Add the shield’s Defense Bonus to the Attacker's damage roll and subtract it from the Defender’s damage roll.
     attackerDamage = attackerDamage.add(attacker.shieldBonus ?? 0)

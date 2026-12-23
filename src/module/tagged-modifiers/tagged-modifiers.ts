@@ -70,13 +70,10 @@ export function getRollTypeFromAction(action: OtfRollAction, attack: MeleeAttack
         return ROLL_TYPE.RANGED
       }
 
-      break
     case OtfActionType.weaponParry:
       return ROLL_TYPE.PARRY
-      break
     case OtfActionType.weaponBlock:
       return ROLL_TYPE.BLOCK
-      break
     case OtfActionType.skillSpell:
       if (action.isSpellOnly) {
         return ROLL_TYPE.SPELL
@@ -84,63 +81,45 @@ export function getRollTypeFromAction(action: OtfRollAction, attack: MeleeAttack
         return ROLL_TYPE.SKILL
       }
 
-      break
     case OtfActionType.controlRoll:
       return ROLL_TYPE.CR
-      break
-    case OtfActionType.attribute:
-      {
-        switch (action.attrkey.replace(' ', '')) {
-          case 'ST':
-            return ROLL_TYPE.ST
-            break
-          case 'DX':
-            return ROLL_TYPE.DX
-            break
-          case 'HT':
-            return ROLL_TYPE.HT
-            break
-          case 'IQ':
-            return ROLL_TYPE.IQ
-            break
-          case 'WILL':
-            return ROLL_TYPE.WILL
-            break
-          case 'VISION':
-            return ROLL_TYPE.VISION
-            break
-          case 'PER':
-            return ROLL_TYPE.PER
-            break
-          case 'FRIGHTCHECK':
-            return ROLL_TYPE.FRIGHT_CHECK
-            break
-          case 'HEARING':
-            return ROLL_TYPE.HEARING
-            break
-          case 'TASTESMELL':
-            return ROLL_TYPE.TASTE_SMELL
-            break
-          case 'TOUCH':
-            return ROLL_TYPE.TOUCH
-            break
-          case 'DODGE':
-            return ROLL_TYPE.DODGE
-            break
-          default:
-            return ROLL_TYPE.UNKNOWN
-        }
+    case OtfActionType.attribute: {
+      switch (action.attrkey.replace(' ', '')) {
+        case 'ST':
+          return ROLL_TYPE.ST
+        case 'DX':
+          return ROLL_TYPE.DX
+        case 'HT':
+          return ROLL_TYPE.HT
+        case 'IQ':
+          return ROLL_TYPE.IQ
+        case 'WILL':
+          return ROLL_TYPE.WILL
+        case 'VISION':
+          return ROLL_TYPE.VISION
+        case 'PER':
+          return ROLL_TYPE.PER
+        case 'FRIGHTCHECK':
+          return ROLL_TYPE.FRIGHT_CHECK
+        case 'HEARING':
+          return ROLL_TYPE.HEARING
+        case 'TASTESMELL':
+          return ROLL_TYPE.TASTE_SMELL
+        case 'TOUCH':
+          return ROLL_TYPE.TOUCH
+        case 'DODGE':
+          return ROLL_TYPE.DODGE
+        default:
+          return ROLL_TYPE.UNKNOWN
       }
+    }
 
-      break
     case OtfActionType.roll:
     case OtfActionType.derivedRoll:
       return ROLL_TYPE.UNKNOWN
-      break
     case OtfActionType.damage:
     case OtfActionType.derivedDamage:
       return ROLL_TYPE.DAMAGE
-      break
     default:
       return ROLL_TYPE.UNKNOWN
   }

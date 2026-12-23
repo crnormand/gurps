@@ -1,7 +1,5 @@
-import { DamageRoll } from '@rules/combat/damage/damage-roll.js'
 import { Combat as CombatRules } from '@rules/combat/unarmed/slams.js'
 import { Dice } from '@rules/dice.js'
-import { Maneuver, Maneuvers } from '@rules/maneuvers/maneuver.js'
 import { generateUniqueId, isNiceDiceEnabled } from '@util/utilities.js'
 
 export interface SlamToken {
@@ -115,14 +113,27 @@ export async function calculateSlam(data: SlamCalculatorData): Promise<void> {
   const attackerRoll = Roll.create(attackerDice.formula())
 
   await attackerRoll.evaluate()
-  const attackerResult = attackerRoll.total ?? 0
+  let attackerResult = attackerRoll.total ?? 0
+
+  let isAttackerMinimum = false
+
+  if (attackerResult < 1 && attackerDice.minimum) {
+    attackerResult = 1
+    isAttackerMinimum = true
+  }
 
   // Roll the Target's damage.
-
   const targetRoll = Roll.create(targetDice.formula())
 
   await targetRoll.evaluate()
-  const targetResult = targetRoll.total ?? 0
+  let targetResult = targetRoll.total ?? 0
+
+  let isTargetMinimum = false
+
+  if (targetResult < 1 && targetDice.minimum) {
+    targetResult = 1
+    isTargetMinimum = true
+  }
 
   const targetToken = data.targetToken ?? {
     id: undefined,
@@ -174,13 +185,19 @@ export async function calculateSlam(data: SlamCalculatorData): Promise<void> {
     attackerRaw: data.attackerThr,
     attackerDice: attackerDamage,
     attackerResult,
-    attackerExplain: explainDieRoll(attackerRoll, data.isAoAStrong, data.shieldDB, data.relativeSpeed, false),
+    attackerExplain: explainDieRoll(
+      attackerRoll,
+      data.isAoAStrong,
+      data.shieldDB,
+      data.relativeSpeed,
+      isAttackerMinimum
+    ),
     target: targetToken.name,
     targetHp: data.targetHp,
     targetRaw: data.targetThr,
     targetDice: defenderDamage,
     targetResult,
-    targetExplain: explainDieRoll(targetRoll, false, -data.shieldDB, data.relativeSpeed, false),
+    targetExplain: explainDieRoll(targetRoll, false, -data.shieldDB, data.relativeSpeed, isTargetMinimum),
     effect: resultData.effect,
     isAoAStrong: data.isAoAStrong,
     relativeSpeed: data.relativeSpeed,
@@ -281,7 +298,6 @@ function explainDieRoll(roll: SlamRoll, isAoAStrong = false, shieldDB = 0, veloc
 function getSlamParticipantData(
   token: SlamToken | undefined,
   thrust: string | undefined,
-  isAoAStrong = false,
   shieldBonus = 0
 ): CombatRules.SlamParticipant {
   const actor = token?.actor
@@ -293,15 +309,12 @@ function getSlamParticipantData(
       get damageThrust() {
         return Dice.factory(thrust)
       },
-      get maneuver() {
-        if (isAoAStrong) {
-          return aoAStrong()
-        } else {
-          return notAoAStrong()
-        }
-      },
+
       get shieldBonus() {
         return shieldBonus
+      },
+      get hitPoints() {
+        return 0
       },
     }
   }
@@ -315,25 +328,11 @@ function getSlamParticipantData(
     get damageThrust() {
       return Dice.factory(thrustValue)
     },
-    get maneuver() {
-      const conditions = system.conditions as { maneuver?: string } | undefined
-
-      return Maneuvers.list[conditions?.maneuver ?? ''] ?? notAoAStrong()
-    },
     get shieldBonus() {
       return shieldBonus
     },
-  }
-
-  function notAoAStrong(): Maneuver {
-    return {
-      modifyDamage: (damage: DamageRoll) => damage,
-    }
-  }
-
-  function aoAStrong(): Maneuver {
-    return {
-      modifyDamage: (damage: DamageRoll) => Maneuvers.list['aoa_strong'].modifyDamage(damage),
-    }
+    get hitPoints() {
+      return (system?.HP.max as number) ?? 0
+    },
   }
 }

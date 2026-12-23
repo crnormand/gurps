@@ -3,8 +3,8 @@ import { parse, SyntaxError as DiceSyntaxError } from './parser/dice-parser.js'
 export interface DiceData {
   number: number
   modifier: number | undefined
-  faces: number | undefined
-  multiplier: number | undefined
+  faces?: number | undefined
+  multiplier?: number | undefined
 }
 
 export const MINUS = '−'
@@ -23,9 +23,9 @@ export class DiceValidationError extends Error {}
 //
 // For really huge numbers, dice can be multiplied. For example, "2dx10" means "roll 2 dice and multiply by 10."
 export class DicePlusAdds {
-  private readonly data: DiceData
+  readonly data: DiceData
   readonly minimum: boolean
-  private readonly flavorText: string
+  readonly flavorText: string
 
   constructor(data: DiceData, minimum = false, flavorText?: string) {
     // Prevent bad data...
