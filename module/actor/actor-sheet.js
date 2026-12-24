@@ -2017,6 +2017,9 @@ export class GurpsActorClassicSheet extends GurpsActorSheet {
       }
     })
     const features = flattenContainedList(this.actor.system.ads ?? {})
+    for (let index = 0; index < features.length; index++) {
+      features.push(...flattenContainedList(features[index].collapsed ?? {}))
+    }
     sheetData.classicAdvantages = features.filter(
       feature => (feature.points == null || Number(feature.points) >= 0) && !/cultural familiarity/i.test(feature.name ?? '')
     )
