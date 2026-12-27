@@ -2285,6 +2285,7 @@
     "sl": "УН",
     "slamAOAStrong": "Полная атака (Сильная)",
     "slamCalculator": "Калькулятор тарана",
+    "slamDamageModifier": "Модификатор урона от тарана",
     "slamDFRPGRules": "Использовать правила Dungeon Fantasy RPG",
     "slamForShieldDB": "Щит DB (Таран щитом)",
     "slamRelativeVelocity": "Относительная скорость",

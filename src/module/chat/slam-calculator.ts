@@ -1,5 +1,5 @@
 import { DamageRoll } from '@rules/combat/damage/damage-roll.js'
-import { Combat as Unarmed } from '@rules/combat/unarmed/slams.js'
+import { Unarmed } from '@rules/combat/unarmed/slams.js'
 import { Dice, MINUS } from '@rules/dice.js'
 
 export interface SlamCalculatorData {
@@ -45,8 +45,8 @@ export async function calculateSlam(data: SlamCalculatorData) {
 
   // Get the Slam damage rolls based on the selected ruleset.
   const slamResult = data.useDFRPGRules
-    ? Unarmed.calculateSlamDamageRollsDFRPG(attackerParticipant, targetParticipant, data.relativeSpeed)
-    : Unarmed.calculateSlamDamageRollsBasic(attackerParticipant, targetParticipant, data.relativeSpeed) // Replace with alternative calculation if needed
+    ? Unarmed.getSlamDamageDFRPG(attackerParticipant, targetParticipant, data.relativeSpeed)
+    : Unarmed.getSlamDamageBasic(attackerParticipant, targetParticipant, data.relativeSpeed) // Replace with alternative calculation if needed
 
   // Roll the damage dice for both attacker and target.
   const attackResult = await rollSlamDamage(slamResult.attackerDamage)
@@ -63,7 +63,7 @@ export async function calculateSlam(data: SlamCalculatorData) {
       targetName: data.targetName,
       useDFRPGRules: data.useDFRPGRules,
       relativeSpeed: data.relativeSpeed,
-      moveModifier: slamResult.moveModifier,
+      moveModifier: displayAsNumber(Unarmed.getSlamMoveModifier(data.relativeSpeed)),
       effectText,
       participants: [
         getParticipantChatData(
@@ -73,6 +73,9 @@ export async function calculateSlam(data: SlamCalculatorData) {
             thrust: Dice.factory(data.attackerThr).toString(),
             shieldDB: data.shieldDB,
           },
+          data.useDFRPGRules
+            ? Unarmed.calculateSlamDamageRollDFRPG({ participant: attackerParticipant, velocity: data.relativeSpeed })
+            : Unarmed.calculateSlamDamageRollBasic({ participant: attackerParticipant, velocity: data.relativeSpeed }),
           slamResult.attackerDamage,
           attackResult
         ),
@@ -81,7 +84,11 @@ export async function calculateSlam(data: SlamCalculatorData) {
             name: data.targetName,
             hp: data.targetHp,
             thrust: Dice.factory(data.targetThr).toString(),
+            shieldDB: -data.shieldDB,
           },
+          data.useDFRPGRules
+            ? Unarmed.calculateSlamDamageRollDFRPG({ participant: targetParticipant, velocity: data.relativeSpeed })
+            : Unarmed.calculateSlamDamageRollBasic({ participant: targetParticipant, velocity: data.relativeSpeed }),
           slamResult.targetDamage,
           targetResult
         ),
@@ -106,14 +113,14 @@ function determineSlamEffect(result: Unarmed.SlamResult, data: SlamCalculatorDat
   const isAttacker = result.attackerResult !== 'unaffected'
   const type = isAttacker ? result.attackerResult : result.targetResult
   const name = isAttacker ? data.attackerName : data.targetName
-  const tokenId = isAttacker ? data.attackerToken?.id : data.isRealTarget ? data.targetToken?.id : undefined
+  const tokenId = isAttacker ? data.attackerToken?.id : data.targetToken ? data.targetToken?.id : undefined
 
   if (type === 'unaffected') return game.i18n!.format('GURPS.notAffected', { name })
 
   const key = type === 'fallsDown' ? 'GURPS.fallsDownApplyProne' : 'GURPS.dxCheckOrFallApplyProne'
   const label = game.i18n!.format(key, { name })
 
-  if (!tokenId) return type === 'dxCheck' ? label.replace('DX', '[DX]') : label
+  // if (!tokenId) return type === 'dxCheck' ? label.replace('DX', '[DX]') : label
 
   // Keep names containing quotes or brackets intact when the chat OtF parser reads the link.
   const safeLabel = label
@@ -122,23 +129,28 @@ function determineSlamEffect(result: Unarmed.SlamResult, data: SlamCalculatorDat
     .replaceAll('[', '&#91;')
     .replaceAll(']', '&#93;')
 
-  if (type === 'fallsDown') return `["${safeLabel}" /st + prone :${tokenId}]`
+  if (type === 'fallsDown')
+    return !tokenId ? `["${safeLabel}" /st + prone]` : `["${safeLabel}" /st + prone :${tokenId}]`
 
-  return `["${safeLabel}" /sel ${tokenId} \\\\ /if ! [DX] /st + prone]`
+  return !tokenId
+    ? `["${safeLabel}" /if ! [DX] /st + prone]`
+    : `["${safeLabel}" /sel ${tokenId} \\\\ /if ! [DX] /st + prone]`
 }
 
 function getParticipantChatData(
-  data: { name: string; hp: number; thrust: string; shieldDB?: number },
+  data: { name: string; hp: number; thrust: string; shieldDB: number },
+  damage: DamageRoll,
   slamResult: DamageRoll,
   result: DamageRollResult
 ) {
   return {
     name: data.name,
     hp: data.hp,
+    baseDice: damage.dice.toString(),
     thrust: data.thrust,
-    shieldDB: data.shieldDB ?? '',
+    shieldDB: data.shieldDB ? displayAsNumber(data.shieldDB) : '',
     dice: slamResult.dice.toString(),
-    modifier: formatModifierString(slamResult.dice),
+    modifier: formatModifierString(slamResult.dice.modifier),
     diceResults: result.roll.dice.flatMap(die => die.results).map(it => it.result),
     result: result.result,
     rolled: result.roll.total ?? 0,
@@ -146,6 +158,10 @@ function getParticipantChatData(
   }
 }
 
-function formatModifierString(temp: { modifier: number }) {
-  return temp.modifier < 0 ? ` ${MINUS} ${Math.abs(temp.modifier)}` : ` + ${temp.modifier}`
+function formatModifierString(modifier: number) {
+  return modifier < 0 ? ` ${MINUS} ${Math.abs(modifier)}` : ` + ${modifier}`
+}
+
+function displayAsNumber(value: number) {
+  return value < 0 ? `${MINUS}${Math.abs(value)}` : ` +${value}`
 }

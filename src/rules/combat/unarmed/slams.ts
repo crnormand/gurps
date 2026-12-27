@@ -6,11 +6,10 @@ import { sizeSpeedRangeTable } from '@rules/tables/size-speed-range-table.js'
 
 import { DamageRoll } from '../damage/damage-roll.js'
 
-export namespace Combat {
+export namespace Unarmed {
   export interface SlamDamage {
     attackerDamage: DamageRoll
     targetDamage: DamageRoll
-    moveModifier: number
   }
 
   export interface SlamParticipant {
@@ -29,6 +28,42 @@ export namespace Combat {
     targetResult: SlamEffectType
   }
 
+  export interface SlamDamageRollData {
+    participant: SlamParticipant
+    velocity?: number
+  }
+
+  /**
+   * Use this function to calculate the basic slam damage roll, unmodified by shields or other bonuses.
+   * @param data
+   * @returns
+   */
+  export function calculateSlamDamageRollBasic(data: SlamDamageRollData): DamageRoll {
+    // Inflicts dice equal to his (HP × velocity)/100
+    const product = (data.participant.hitPoints * (data.velocity ?? 0)) / 100
+
+    let numberDice = Math.floor(product)
+    const fraction = product - numberDice
+    let modifier = 0
+
+    // If damage is less than 1d ...
+    if (numberDice === 0) {
+      numberDice = 1
+
+      // ...treat fractions up to 0.25 as 1d-3...
+      if (fraction <= 0.25) modifier = -3
+      // ...fractions up to 0.5 as 1d-2...
+      else if (fraction <= 0.5) modifier = -2
+      // ...and any larger fraction as 1d-1.
+      else modifier = -1
+    } else {
+      // Otherwise, round fractions of 0.5 or more up to a full die.
+      numberDice = fraction >= 0.5 ? numberDice + 1 : numberDice
+    }
+
+    return new DamageRoll(new DicePlusAdds({ number: numberDice, modifier: modifier }), DamageRoll.CRUSHING)
+  }
+
   // B371: Unarmed Combat — Slam
   //
   // Attacker inflicts dice equal to his (HP × velocity)/100; defender inflicts dice equal to his (HP × velocity)/100.
@@ -36,74 +71,58 @@ export namespace Combat {
   // the distance the Defender moved toward the Attacker on his last turn. If damage is less than 1d, treat fractions
   // up to 0.25 as 1d-3, fractions up to 0.5 as 1d-2, and any larger fraction as 1d-1. Otherwise, round fractions of
   // 0.5 or more up to a full die.
-  export function calculateSlamDamageRollsBasic(
-    attacker: SlamParticipant,
-    target: SlamParticipant,
-    velocity: number
-  ): SlamDamage {
-    let attackerDamageRoll = calculateDamageRoll(attacker, velocity)
+  //
+  // Shield Rush: As slam, but you must have a shield. Roll against Shield skill to hit, and add your shield’s Defense
+  // Bonus to your damage roll.
+  export function getSlamDamageBasic(attacker: SlamParticipant, target: SlamParticipant, velocity: number): SlamDamage {
+    const attackerDamageRoll = calculateSlamDamageRollBasic({ participant: attacker, velocity })
 
-    if (attacker.shieldBonus)
-      attackerDamageRoll = new DamageRoll(attackerDamageRoll.dice.add(attacker.shieldBonus), attackerDamageRoll.type)
+    const shieldBonus = attacker.shieldBonus ?? 0
 
     return {
-      attackerDamage: attackerDamageRoll,
-      targetDamage: calculateDamageRoll(target, velocity),
-      moveModifier: 0,
-    }
-
-    function calculateDamageRoll(participant: SlamParticipant, velocity: number): DamageRoll {
-      // Inflicts dice equal to his (HP × velocity)/100
-      const product = (participant.hitPoints * velocity) / 100
-
-      let numberDice = Math.floor(product)
-      const fraction = product - numberDice
-      let modifier = 0
-
-      // If damage is less than 1d ...
-      if (numberDice === 0) {
-        numberDice = 1
-
-        // ...treat fractions up to 0.25 as 1d-3...
-        if (fraction <= 0.25) modifier = -3
-        // ...fractions up to 0.5 as 1d-2...
-        else if (fraction <= 0.5) modifier = -2
-        // ...and any larger fraction as 1d-1.
-        else modifier = -1
-      } else {
-        // Otherwise, round fractions of 0.5 or more up to a full die.
-        numberDice = fraction >= 0.5 ? numberDice + 1 : numberDice
-      }
-
-      const damageRoll = new DamageRoll(
-        new DicePlusAdds({ number: numberDice, modifier: modifier }),
-        DamageRoll.CRUSHING
-      )
-
-      return damageRoll
+      attackerDamage: new DamageRoll(attackerDamageRoll.dice.add(shieldBonus), attackerDamageRoll.type),
+      targetDamage: calculateSlamDamageRollBasic({ participant: target, velocity }),
     }
   }
 
-  // DFE40: Slams, Tramples, and Overruns.
-  //
-  // Attacker and Defender each roll their thrust-2 crushing damage on the other; as well, look up how many hexes
-  // (yards) the Attacker ran this turn in the “Linear Measurement” column of Size and Speed/Range Table (pp. 97-98)
-  // and add the corresponding “Size” modifier to each die of damage rolled by both sides.
-  //
-  // Shield Rush: Add the shield’s Defense Bonus (+1 to +3) to the Attacker's damage roll and subtract it from the
-  // Defender’s damage roll.
-  export function calculateSlamDamageRollsDFRPG(
+  export function getSlamMoveModifier(hexesMoved: number): number {
+    return sizeSpeedRangeTable.linearMeasurementToSize(hexesMoved)
+  }
+
+  /**
+   * Use this function to calculate the basic slam damage roll, unmodified by shields or other bonuses.
+   * @param data
+   * @returns
+   */
+  export function calculateSlamDamageRollDFRPG(data: SlamDamageRollData) {
+    return new DamageRoll(data.participant.damageThrust.add(-2).setMinimum(true), DamageRoll.CRUSHING)
+  }
+
+  /**
+   * Use this function to calculate the DFRPG slam damage rolls for both participants in a slam, modified by movement
+   * and shield bonuses.
+   *
+   * DFE40: Slams, Tramples, and Overruns.
+   *
+   * Attacker and Defender each roll their thrust-2 crushing damage on the other; as well, look up how many hexes
+   * (yards) the Attacker ran this turn in the “Linear Measurement” column of Size and Speed/Range Table (pp. 97-98)
+   * and add the corresponding “Size” modifier to each die of damage rolled by both sides.
+   *
+   * Shield Rush: Add the shield’s Defense Bonus (+1 to +3) to the Attacker's damage roll and subtract it from the
+   * Defender’s damage roll.
+   */
+  export function getSlamDamageDFRPG(
     attacker: SlamParticipant,
     target: SlamParticipant,
     attackerHexesMoved: number
   ): SlamDamage {
     // Attacker and Defender each roll their thrust-2 crushing damage on the other.
-    let attackerDamage = new DamageRoll(attacker.damageThrust.add(-2).setMinimum(true), DamageRoll.CRUSHING)
-    let targetDamage = new DamageRoll(target.damageThrust.add(-2).setMinimum(true), DamageRoll.CRUSHING)
+    let attackerDamage = calculateSlamDamageRollDFRPG({ participant: attacker })
+    let targetDamage = calculateSlamDamageRollDFRPG({ participant: target })
 
     // Look up how many hexes (yards) the Attacker ran this turn in the “Linear Measurement” column of Size and
     // Speed/Range Table and add the corresponding “Size” modifier to each die of damage rolled by both sides.
-    const moveModifier = sizeSpeedRangeTable.linearMeasurementToSize(attackerHexesMoved)
+    const moveModifier = getSlamMoveModifier(attackerHexesMoved)
 
     attackerDamage = attackerDamage.add(moveModifier)
     targetDamage = targetDamage.add(moveModifier)
@@ -115,7 +134,6 @@ export namespace Combat {
     return {
       attackerDamage,
       targetDamage,
-      moveModifier: moveModifier,
     }
   }
 

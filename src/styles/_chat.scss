@@ -42,10 +42,6 @@ body {
       border: none;
       border-radius: 0.5em;
       box-shadow: inset 0 2px 0.5rem 0.25px rgba(0, 0, 0, 0.25);
-
-      > div::before {
-        content: '– ';
-      }
     }
   }
 }

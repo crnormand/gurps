@@ -1,10 +1,10 @@
 import { DamageRoll } from '@rules/combat/damage/damage-roll.js'
-import { Combat } from '@rules/combat/unarmed/slams.js'
+import { Unarmed } from '@rules/combat/unarmed/slams.js'
 import { Dice } from '@rules/dice.js'
 
 describe('Slams', () => {
-  let attacker: Combat.SlamParticipant
-  let defender: Combat.SlamParticipant
+  let attacker: Unarmed.SlamParticipant
+  let defender: Unarmed.SlamParticipant
 
   beforeEach(() => {
     attacker = {
@@ -12,20 +12,20 @@ describe('Slams', () => {
       maneuver: {
         modifyDamage: (damage: DamageRoll) => damage,
       },
-    } as unknown as Combat.SlamParticipant
+    } as unknown as Unarmed.SlamParticipant
 
     defender = {
       damageThrust: Dice.factory('1d-1'),
-    } as unknown as Combat.SlamParticipant
+    } as unknown as Unarmed.SlamParticipant
   })
 
   describe('DFRPG Slams', () => {
     describe('...you each roll your thrust-2 crushing damage on the other', () => {
       it('attacker - thrust = 2d-1, defender - thrust = 1d+1', () => {
-        attacker = { ...attacker, damageThrust: Dice.factory('2d-1') } as Combat.SlamParticipant
-        defender = { ...defender, damageThrust: Dice.factory('1d+1') } as Combat.SlamParticipant
+        attacker = { ...attacker, damageThrust: Dice.factory('2d-1') } as Unarmed.SlamParticipant
+        defender = { ...defender, damageThrust: Dice.factory('1d+1') } as Unarmed.SlamParticipant
 
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 2)
+        const result = Unarmed.getSlamDamageDFRPG(attacker, defender, 2)
 
         expect(result.attackerDamage.numberDice).toBe(2)
         expect(result.attackerDamage.modifier).toBe(-3)
@@ -34,7 +34,7 @@ describe('Slams', () => {
       })
 
       it('attacker - thrust = 1d+1, defender - thrust = 1d-1', () => {
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 2)
+        const result = Unarmed.getSlamDamageDFRPG(attacker, defender, 2)
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(-1)
@@ -45,7 +45,7 @@ describe('Slams', () => {
 
     describe('...look up how many hexes you ran this turn in the “Linear Measurement” column of Size and Speed/Range Table and add the corresponding “Size” modifier to each die of damage rolled by both sides', () => {
       it('moved 3 yards', () => {
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 3)
+        const result = Unarmed.getSlamDamageDFRPG(attacker, defender, 3)
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(0)
@@ -54,7 +54,7 @@ describe('Slams', () => {
       })
 
       it('moved 4 yards', () => {
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 4)
+        const result = Unarmed.getSlamDamageDFRPG(attacker, defender, 4)
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(1)
@@ -63,7 +63,7 @@ describe('Slams', () => {
       })
 
       it('moved 5 yards', () => {
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 5)
+        const result = Unarmed.getSlamDamageDFRPG(attacker, defender, 5)
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(1)
@@ -72,7 +72,7 @@ describe('Slams', () => {
       })
 
       it('moved 10 yards', () => {
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 10)
+        const result = Unarmed.getSlamDamageDFRPG(attacker, defender, 10)
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(3)
@@ -86,9 +86,9 @@ describe('Slams', () => {
         attacker = {
           ...attacker,
           shieldBonus: 2,
-        } as Combat.SlamParticipant
+        } as Unarmed.SlamParticipant
 
-        const result = Combat.calculateSlamDamageRollsDFRPG(attacker, defender, 2)
+        const result = Unarmed.getSlamDamageDFRPG(attacker, defender, 2)
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(1) // -1 base + 2 from shield
@@ -100,12 +100,12 @@ describe('Slams', () => {
 
   describe('GURPS standard slam rules', () => {
     it('standard slam damage calculation', () => {
-      expect(Combat.calculateSlamDamageRollsBasic).toBeDefined()
+      expect(Unarmed.getSlamDamageBasic).toBeDefined()
     })
 
     describe('attacker inflicts damage based on hit points and velocity', () => {
-      let attacker: Combat.SlamParticipant
-      let defender: Combat.SlamParticipant
+      let attacker: Unarmed.SlamParticipant
+      let defender: Unarmed.SlamParticipant
 
       beforeEach(() => {
         attacker = {
@@ -137,7 +137,7 @@ describe('Slams', () => {
       ])(
         'calculates damage at velocity %i',
         (velocity, attackerDice, attackerModifier, defenderDice, defenderModifier) => {
-          const result = Combat.calculateSlamDamageRollsBasic(attacker, defender, velocity)
+          const result = Unarmed.getSlamDamageBasic(attacker, defender, velocity)
 
           expect(result.attackerDamage.numberDice).toEqual(attackerDice)
           expect(result.attackerDamage.modifier).toEqual(attackerModifier)
@@ -155,7 +155,7 @@ describe('Slams', () => {
         (attackerHP, defenderHP, velocity, attackerDice, attackerModifier, defenderDice, defenderModifier) => {
           attacker = { ...attacker, hitPoints: attackerHP }
           defender = { ...defender, hitPoints: defenderHP }
-          const result = Combat.calculateSlamDamageRollsBasic(attacker, defender, velocity)
+          const result = Unarmed.getSlamDamageBasic(attacker, defender, velocity)
 
           expect(result.attackerDamage.numberDice).toEqual(attackerDice)
           expect(result.attackerDamage.modifier).toEqual(attackerModifier)

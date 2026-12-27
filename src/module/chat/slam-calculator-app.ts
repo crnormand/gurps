@@ -58,7 +58,9 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     this.data.targetName = target ? target.actor!.name : 'Unknown'
     this.data.targetHp = target ? (target.actor!.system.HP!.max ?? 10) : 10
     this.data.targetThr = target ? (target.actor!.system.thrust as string) : '1d-5'
-    this.data.targetSpeed = target ? parseInt(String(target.actor!.system.basicmove?.value)) : 0
+    this.data.targetSpeed = 0
+
+    this.data.relativeSpeed = this.relativeSpeed
   }
 
   static override DEFAULT_OPTIONS: DeepPartial<foundry.applications.api.ApplicationV2.Configuration> = {
@@ -188,11 +190,13 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     },
     'attacker-speed': el => {
       this.data.attackerSpeed = parseInt(el.value)
+      this.data.relativeSpeed = this.relativeSpeed
 
       return { rerender: true }
     },
     'target-speed': el => {
       this.data.targetSpeed = parseInt(el.value)
+      this.data.relativeSpeed = this.relativeSpeed
 
       return { rerender: true }
     },

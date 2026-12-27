@@ -17,15 +17,21 @@
       <div class='gga-group'>
         <div class='content-inner'>
           {{#if ../useDFRPGRules}}
-            <div>{{localize 'GURPS.thrust'}}: {{thrust}}</div>
+            <div><strong>{{localize 'GURPS.thrust'}}:</strong> {{thrust}}</div>
+            <div>&minus;2 {{localize 'GURPS.slamDamageModifier'}}</div>
+            {{../moveModifier}} {{localize 'GURPS.slamRelativeVelocity'}} {{../relativeSpeed}}
           {{else}}
-            <div>{{localize 'GURPS.HP'}}: {{hp}}</div>
+            <div>{{localize 'GURPS.HP'}} {{hp}}
+            &times; {{../relativeSpeed}} {{localize 'GURPS.slamRelativeVelocity'}}
+            = {{baseDice}}
+            </div>
           {{/if}}
-          <div>{{localize 'GURPS.slamRelativeVelocity'}}: {{../relativeSpeed}}
-            {{#if ../useDFRPGRules}}({{localize 'GURPS.modifier'}}: {{../moveModifier}}){{/if}}
-          </div>
-          {{#if shieldDB}}<div>{{localize 'GURPS.slamShieldDB'}}: {{shieldDB}}</div>{{/if}}
-          <div>{{localize 'GURPS.Dice'}}: {{dice}}</div>
+
+          {{#if shieldDB}}
+            <div>{{shieldDB}} {{localize 'GURPS.slamShieldDB'}}</div>
+          {{/if}}
+
+          <div><strong>{{localize 'GURPS.Dice'}}:</strong> {{dice}}</div>
           <div>{{localize 'GURPS.rolled'}}:
             [{{diceResults}}]{{modifier}} = {{rolled}}
             {{#if isMinimum}} ({{localize 'GURPS.minimum'}} 1){{/if}}</div>
