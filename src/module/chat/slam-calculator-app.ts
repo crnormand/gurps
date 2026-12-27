@@ -1,21 +1,37 @@
 import { Application } from '@gurps-types/foundry/application.js'
-import { isValidDiceTerm } from '@util/damage-utils.js'
+import { Dice } from '@rules/dice.js'
 import { DeepPartial } from 'fvtt-types/utils'
 
-import { calculateSlam, SlamCalculatorData, SlamToken } from './slam-calc.ts'
+import { calculateSlam, SlamCalculatorData } from './slam-calculator.ts'
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
 
+interface SlamDataUpdated {
+  attackerHpChanged: boolean
+  attackerThrChanged: boolean
+  attackerSpeedChanged: boolean
+  isAoAStrongChanged: boolean
+  shieldDBChanged: boolean
+  targetHpChanged: boolean
+  targetThrChanged: boolean
+  targetSpeedChanged: boolean
+}
+
 /** Data handed to the template and to SlamCalculator.process(). */
 // Declare SlamCalculatorContext as implementing both SlamCalculatorData and Application.RenderContext
-type SlamCalculatorContext = SlamCalculatorData & Application.RenderContext
+type SlamCalculatorContext = SlamCalculatorData & SlamDataUpdated & Application.RenderContext
 
 type FieldHandler = (input: HTMLInputElement) => { rerender: boolean } | void
 
-export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)<SlamCalculatorContext> {
+  data = {} as SlamCalculatorData
+
   /** Open a calculator for the given attacker and (optional) target. */
-  static process(attacker: SlamToken | null, target?: SlamToken | null): SlamCalculatorApp {
-    const calc = new SlamCalculatorApp(attacker, target ?? null)
+  static process(
+    attacker: foundry.canvas.placeables.Token,
+    target?: foundry.canvas.placeables.Token | undefined
+  ): SlamCalculatorApp {
+    const calc = new SlamCalculatorApp(attacker, target)
 
     void calc.render({ force: true })
 
@@ -23,28 +39,36 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
   }
 
   constructor(
-    attacker: SlamToken | null,
-    target: SlamToken | null,
+    attacker: foundry.canvas.placeables.Token,
+    target: foundry.canvas.placeables.Token | undefined,
     options: DeepPartial<foundry.applications.api.ApplicationV2.Configuration> = {}
   ) {
     super(options)
 
-    this._attacker = attacker
-    this._target = target
+    this.data.useDFRPGRules = true
 
-    this._attackerHp = attacker ? attacker.actor.system.HP.max : 10
-    this._attackerSpeed = attacker ? parseInt(String(attacker.actor.system.basicmove.value)) : 5
+    this.data.attackerToken = attacker
+    this.data.attackerName = attacker.actor!.name
+    this.data.attackerHp = attacker.actor!.system.HP?.max ?? 10
+    this.data.attackerThr = (attacker.actor!.system.thrust as string) ?? '1d-5'
+    this.data.attackerSpeed = parseInt(String(attacker.actor!.system.basicmove?.value)) ?? 5
+    this.data.shieldDB = 0
 
-    this._targetHp = target ? target.actor.system.HP.max : 10
-
-    this._attackerThr = attacker ? attacker.actor.system.thrust : '1d-5'
-    this._targetThr = target ? target.actor.system.thrust : '1d-5'
+    this.data.targetToken = target
+    this.data.targetName = target ? target.actor!.name : 'Unknown'
+    this.data.targetHp = target ? (target.actor!.system.HP!.max ?? 10) : 10
+    this.data.targetThr = target ? (target.actor!.system.thrust as string) : '1d-5'
+    this.data.targetSpeed = target ? parseInt(String(target.actor!.system.basicmove?.value)) : 0
   }
 
   static override DEFAULT_OPTIONS: DeepPartial<foundry.applications.api.ApplicationV2.Configuration> = {
-    classes: ['gurps', 'slam-calculator'],
+    classes: ['gurps', 'sheet', 'modern-sheet', 'ms-slam-calculator'],
     id: 'gurps-slam-calculator',
     tag: 'form',
+    position: {
+      width: 350,
+      height: 'auto',
+    },
     window: {
       // V2 localizes window titles itself, which avoids touching `game.i18n` at class-definition time.
       title: 'GURPS.slamCalculator',
@@ -56,29 +80,57 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
       closeOnSubmit: true, // V1 FormApplication closed on submit by default; V2 does not.
       submitOnChange: false,
     },
+    actions: {
+      useDFRPGRules: SlamCalculatorApp.#onUseDFRPGRules,
+    },
+  }
+
+  static #onUseDFRPGRules(this: SlamCalculatorApp, event: PointerEvent, _target: HTMLElement): void {
+    const input = event.currentTarget as HTMLInputElement
+
+    this.data.useDFRPGRules = input.checked
   }
 
   static override PARTS: Record<string, foundry.applications.api.HandlebarsApplicationMixin.HandlebarsTemplatePart> = {
-    form: { template: 'systems/gurps/templates/slam-calculator.hbs' },
+    header: { template: 'systems/gurps/templates/slam-calculator/header.hbs' },
+    attacker: { template: 'systems/gurps/templates/slam-calculator/attacker.hbs' },
+    target: { template: 'systems/gurps/templates/slam-calculator/target.hbs' },
+    velocity: { template: 'systems/gurps/templates/slam-calculator/velocity.hbs' },
+    footer: { template: 'systems/gurps/templates/slam-calculator/footer.hbs' },
   }
 
-  private _attacker: SlamToken | null
-  private _target: SlamToken | null
-
-  private _attackerHp: number
-  private _attackerSpeed: number
-  private _targetHp: number
-  private _targetSpeed = 0
-
-  private _attackerThr: string
-  private _targetThr: string
-
-  private _isAoAStrong = false
-  private _useDFRPGRules = true
-  private _shieldDB = 0
-
   get relativeSpeed(): number {
-    return this._attackerSpeed + this._targetSpeed
+    return this.data.attackerSpeed + this.data.targetSpeed
+  }
+
+  get attackerHpChanged(): boolean {
+    return this.data.attackerHp !== this.data.attackerToken.actor!.system.HP?.max
+  }
+
+  get attackerThrChanged(): boolean {
+    return this.data.attackerThr !== this.data.attackerToken.actor!.system.thrust
+  }
+
+  get attackerSpeedChanged(): boolean {
+    return this.data.attackerSpeed !== parseInt(String(this.data.attackerToken.actor!.system.basicmove?.value))
+  }
+
+  get shieldDBChanged(): boolean {
+    return this.data.shieldDB !== 0
+  }
+
+  get targetHpChanged(): boolean {
+    return this.data.targetHp !== (this.data.targetToken ? this.data.targetToken.actor!.system.HP?.max : 10)
+  }
+
+  get targetThrChanged(): boolean {
+    return (
+      this.data.targetThr !== (this.data.targetToken ? (this.data.targetToken.actor!.system.thrust as string) : '1d-5')
+    )
+  }
+
+  get targetSpeedChanged(): boolean {
+    return this.data.targetSpeed !== 0
   }
 
   /* -------------------------------------------- */
@@ -92,35 +144,28 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
 
     return {
       ...base,
-      attackerToken: this._attacker as SlamToken,
-      targetToken: this._target ?? {
-        id: undefined,
-        name: game.i18n!.localize('GURPS.target'),
-        actor: {
-          system: {
-            HP: { max: 0 },
-            basicmove: { value: 0 },
-            thrust: '1d-5',
-            conditions: {} as Record<string, unknown>,
-          },
-        },
-      },
-      isRealTarget: !!this._target,
+      useDFRPGRules: this.data.useDFRPGRules,
 
-      attackerHp: this._attackerHp,
-      attackerSpeed: this._attackerSpeed,
+      attackerName: this.data.attackerName,
+      attackerHp: this.data.attackerHp,
+      attackerHpChanged: this.attackerHpChanged,
+      attackerThr: this.data.attackerThr,
+      attackerThrChanged: this.attackerThrChanged,
+      attackerSpeed: this.data.attackerSpeed,
+      attackerSpeedChanged: this.attackerSpeedChanged,
+      shieldDB: this.data.shieldDB,
+      shieldDBChanged: this.shieldDBChanged,
 
-      targetHp: this._targetHp,
-      targetSpeed: this._targetSpeed,
-
-      attackerThr: this._attackerThr,
-      targetThr: this._targetThr,
+      targetName: this.data.targetName,
+      targetHp: this.data.targetHp ?? 0,
+      targetHpChanged: this.targetHpChanged,
+      targetThr: this.data.targetThr,
+      targetThrChanged: this.targetThrChanged,
+      targetSpeed: this.data.targetSpeed,
+      targetSpeedChanged: this.targetSpeedChanged,
+      isRealTarget: !!this.data.targetToken,
 
       relativeSpeed: this.relativeSpeed,
-
-      isAoAStrong: this._isAoAStrong,
-      shieldDB: this._shieldDB,
-      useDFRPGRules: this._useDFRPGRules,
     }
   }
 
@@ -133,51 +178,43 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
    * (e.g. so the relative speed display updates).
    */
   #fieldHandlers: Record<string, FieldHandler> = {
-    aoa: el => {
-      this._isAoAStrong = el.checked
-    },
     dfrpgrules: el => {
-      this._useDFRPGRules = el.checked
+      this.data.useDFRPGRules = el.checked
 
       return { rerender: true } // V1 needed a setTimeout hack here; V2 re-renders cleanly.
     },
     db: el => {
-      this._shieldDB = parseInt(el.value)
+      this.data.shieldDB = parseInt(el.value)
     },
     'attacker-speed': el => {
-      this._attackerSpeed = parseInt(el.value)
+      this.data.attackerSpeed = parseInt(el.value)
 
       return { rerender: true }
     },
     'target-speed': el => {
-      this._targetSpeed = parseInt(el.value)
+      this.data.targetSpeed = parseInt(el.value)
 
       return { rerender: true }
     },
     'attacker-hp': el => {
-      this._attackerHp = parseInt(el.value)
+      this.data.attackerHp = parseInt(el.value)
     },
     'target-hp': el => {
-      this._targetHp = parseInt(el.value)
+      this.data.targetHp = parseInt(el.value)
     },
     'attacker-thr': el => {
-      this._attackerThr = isValidDiceTerm(el.value) ? el.value : '1d-5'
+      this.data.attackerThr = Dice.valid(el.value) ? Dice.factory(el.value).toString() : Dice.factory('1d-5').toString()
     },
     'target-thr': el => {
-      this._targetThr = isValidDiceTerm(el.value) ? el.value : '1d-5'
+      this.data.targetThr = Dice.valid(el.value) ? Dice.factory(el.value).toString() : Dice.factory('1d-5').toString()
     },
   }
 
-  /**
-   * Attach a single delegated listener on first render only.
-   * `_onRender` runs on every render and `this.element` persists between renders,
-   * so adding listeners there would stack duplicates.
-   */
-  protected override async _onFirstRender(
-    context: SlamCalculatorContext,
+  protected override async _onRender(
+    context: DeepPartial<SlamCalculatorContext>,
     options: Record<string, unknown>
   ): Promise<void> {
-    super._onFirstRender(context, options)
+    await super._onRender(context, options)
 
     this.element.addEventListener('change', event => {
       const input = event.target
@@ -201,10 +238,6 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     _form: HTMLFormElement,
     _formData: FormDataExtended
   ): Promise<void> {
-    // State lives on the instance (updated by the change handlers), so form data is not needed.
-    const options = {} as Application.RenderOptions
-    const context = await this._prepareContext(options)
-
-    await calculateSlam(context)
+    await calculateSlam(this.data)
   }
 }

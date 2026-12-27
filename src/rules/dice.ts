@@ -132,4 +132,14 @@ export namespace Dice {
       throw error
     }
   }
+
+  export function valid(value: string): boolean {
+    try {
+      parse(value)
+
+      return true
+    } catch {
+      return false
+    }
+  }
 }

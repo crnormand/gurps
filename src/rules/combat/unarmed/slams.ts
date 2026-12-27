@@ -9,21 +9,17 @@ import { DamageRoll } from '../damage/damage-roll.js'
 export namespace Combat {
   export interface SlamDamage {
     attackerDamage: DamageRoll
-    defenderDamage: DamageRoll
-  }
-
-  export interface DamageBonus {
-    number: number
-    perDice: boolean
+    targetDamage: DamageRoll
+    moveModifier: number
   }
 
   export interface SlamParticipant {
     // Hit Point maximum of the participant.
-    get hitPoints(): number
-    get damageThrust(): DicePlusAdds
+    hitPoints: number
+    damageThrust: DicePlusAdds
 
     // Shield Defensive Bonus (DB) of the participant if he is using Shield Rush.
-    get shieldBonus(): number
+    shieldBonus: number
   }
 
   export type SlamEffectType = 'unaffected' | 'fallsDown' | 'dxCheck'
@@ -39,18 +35,21 @@ export namespace Combat {
   // For both, “velocity” is usually the number of yards the Attacker moved this turn – but in a head-on collision, add
   // the distance the Defender moved toward the Attacker on his last turn. If damage is less than 1d, treat fractions
   // up to 0.25 as 1d-3, fractions up to 0.5 as 1d-2, and any larger fraction as 1d-1. Otherwise, round fractions of
-  // 0.5 or more up to a full die. The attacker adds any damage bonuses for skill (Brawling or Sumo Wrestling) or
-  // All-Out Attack (Strong); the Defender does not.
-  export function calculateSlamDamageRollsGURPS(
+  // 0.5 or more up to a full die.
+  export function calculateSlamDamageRollsBasic(
     attacker: SlamParticipant,
-    defender: SlamParticipant,
+    target: SlamParticipant,
     velocity: number
-  ) {
-    const attackerDamageRoll = calculateDamageRoll(attacker, velocity)
+  ): SlamDamage {
+    let attackerDamageRoll = calculateDamageRoll(attacker, velocity)
+
+    if (attacker.shieldBonus)
+      attackerDamageRoll = new DamageRoll(attackerDamageRoll.dice.add(attacker.shieldBonus), attackerDamageRoll.type)
 
     return {
       attackerDamage: attackerDamageRoll,
-      defenderDamage: calculateDamageRoll(defender, velocity),
+      targetDamage: calculateDamageRoll(target, velocity),
+      moveModifier: 0,
     }
 
     function calculateDamageRoll(participant: SlamParticipant, velocity: number): DamageRoll {
@@ -91,33 +90,32 @@ export namespace Combat {
   // (yards) the Attacker ran this turn in the “Linear Measurement” column of Size and Speed/Range Table (pp. 97-98)
   // and add the corresponding “Size” modifier to each die of damage rolled by both sides.
   //
-  // The Attacker can use All-Out Attack (Strong) to increase their damage.
-  //
   // Shield Rush: Add the shield’s Defense Bonus (+1 to +3) to the Attacker's damage roll and subtract it from the
   // Defender’s damage roll.
   export function calculateSlamDamageRollsDFRPG(
     attacker: SlamParticipant,
-    defender: SlamParticipant,
+    target: SlamParticipant,
     attackerHexesMoved: number
   ): SlamDamage {
     // Attacker and Defender each roll their thrust-2 crushing damage on the other.
-    let attackerDamage = new DamageRoll(attacker.damageThrust.add(-2), DamageRoll.CRUSHING)
-    let defenderDamage = new DamageRoll(defender.damageThrust.add(-2), DamageRoll.CRUSHING)
+    let attackerDamage = new DamageRoll(attacker.damageThrust.add(-2).setMinimum(true), DamageRoll.CRUSHING)
+    let targetDamage = new DamageRoll(target.damageThrust.add(-2).setMinimum(true), DamageRoll.CRUSHING)
 
     // Look up how many hexes (yards) the Attacker ran this turn in the “Linear Measurement” column of Size and
     // Speed/Range Table and add the corresponding “Size” modifier to each die of damage rolled by both sides.
-    const sizeModifier = sizeSpeedRangeTable.linearMeasurementToSize(attackerHexesMoved)
+    const moveModifier = sizeSpeedRangeTable.linearMeasurementToSize(attackerHexesMoved)
 
-    attackerDamage = attackerDamage.add(sizeModifier)
-    defenderDamage = defenderDamage.add(sizeModifier)
+    attackerDamage = attackerDamage.add(moveModifier)
+    targetDamage = targetDamage.add(moveModifier)
 
     // Add the shield’s Defense Bonus to the Attacker's damage roll and subtract it from the Defender’s damage roll.
     attackerDamage = attackerDamage.add(attacker.shieldBonus ?? 0)
-    defenderDamage = defenderDamage.add(-(attacker.shieldBonus ?? 0))
+    targetDamage = targetDamage.add(-(attacker.shieldBonus ?? 0))
 
     return {
       attackerDamage,
-      defenderDamage,
+      targetDamage,
+      moveModifier: moveModifier,
     }
   }
 

@@ -29,8 +29,8 @@ describe('Slams', () => {
 
         expect(result.attackerDamage.numberDice).toBe(2)
         expect(result.attackerDamage.modifier).toBe(-3)
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-1)
+        expect(result.targetDamage.numberDice).toBe(1)
+        expect(result.targetDamage.modifier).toBe(-1)
       })
 
       it('attacker - thrust = 1d+1, defender - thrust = 1d-1', () => {
@@ -38,8 +38,8 @@ describe('Slams', () => {
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(-1)
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-3)
+        expect(result.targetDamage.numberDice).toBe(1)
+        expect(result.targetDamage.modifier).toBe(-3)
       })
     })
 
@@ -49,8 +49,8 @@ describe('Slams', () => {
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(0)
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-2)
+        expect(result.targetDamage.numberDice).toBe(1)
+        expect(result.targetDamage.modifier).toBe(-2)
       })
 
       it('moved 4 yards', () => {
@@ -58,8 +58,8 @@ describe('Slams', () => {
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(1)
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-1)
+        expect(result.targetDamage.numberDice).toBe(1)
+        expect(result.targetDamage.modifier).toBe(-1)
       })
 
       it('moved 5 yards', () => {
@@ -67,8 +67,8 @@ describe('Slams', () => {
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(1)
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-1)
+        expect(result.targetDamage.numberDice).toBe(1)
+        expect(result.targetDamage.modifier).toBe(-1)
       })
 
       it('moved 10 yards', () => {
@@ -76,8 +76,8 @@ describe('Slams', () => {
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(3)
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(1)
+        expect(result.targetDamage.numberDice).toBe(1)
+        expect(result.targetDamage.modifier).toBe(1)
       })
     })
 
@@ -92,15 +92,15 @@ describe('Slams', () => {
 
         expect(result.attackerDamage.numberDice).toBe(1)
         expect(result.attackerDamage.modifier).toBe(1) // -1 base + 2 from shield
-        expect(result.defenderDamage.numberDice).toBe(1)
-        expect(result.defenderDamage.modifier).toBe(-5) // -3 base - 2 from shield
+        expect(result.targetDamage.numberDice).toBe(1)
+        expect(result.targetDamage.modifier).toBe(-5) // -3 base - 2 from shield
       })
     })
   })
 
   describe('GURPS standard slam rules', () => {
     it('standard slam damage calculation', () => {
-      expect(Combat.calculateSlamDamageRollsGURPS).toBeDefined()
+      expect(Combat.calculateSlamDamageRollsBasic).toBeDefined()
     })
 
     describe('attacker inflicts damage based on hit points and velocity', () => {
@@ -137,12 +137,12 @@ describe('Slams', () => {
       ])(
         'calculates damage at velocity %i',
         (velocity, attackerDice, attackerModifier, defenderDice, defenderModifier) => {
-          const result = Combat.calculateSlamDamageRollsGURPS(attacker, defender, velocity)
+          const result = Combat.calculateSlamDamageRollsBasic(attacker, defender, velocity)
 
           expect(result.attackerDamage.numberDice).toEqual(attackerDice)
           expect(result.attackerDamage.modifier).toEqual(attackerModifier)
-          expect(result.defenderDamage.numberDice).toEqual(defenderDice)
-          expect(result.defenderDamage.modifier).toEqual(defenderModifier)
+          expect(result.targetDamage.numberDice).toEqual(defenderDice)
+          expect(result.targetDamage.modifier).toEqual(defenderModifier)
         }
       )
 
@@ -155,12 +155,12 @@ describe('Slams', () => {
         (attackerHP, defenderHP, velocity, attackerDice, attackerModifier, defenderDice, defenderModifier) => {
           attacker = { ...attacker, hitPoints: attackerHP }
           defender = { ...defender, hitPoints: defenderHP }
-          const result = Combat.calculateSlamDamageRollsGURPS(attacker, defender, velocity)
+          const result = Combat.calculateSlamDamageRollsBasic(attacker, defender, velocity)
 
           expect(result.attackerDamage.numberDice).toEqual(attackerDice)
           expect(result.attackerDamage.modifier).toEqual(attackerModifier)
-          expect(result.defenderDamage.numberDice).toEqual(defenderDice)
-          expect(result.defenderDamage.modifier).toEqual(defenderModifier)
+          expect(result.targetDamage.numberDice).toEqual(defenderDice)
+          expect(result.targetDamage.modifier).toEqual(defenderModifier)
         }
       )
     })
