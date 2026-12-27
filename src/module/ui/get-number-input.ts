@@ -10,9 +10,13 @@ interface GetNumberInputOptions {
   step?: number
 }
 
-async function GetNumberInput(options: GetNumberInputOptions): Promise<number> {
+/**
+ * Prompt the user for a number.
+ * @returns The number, or null if the user closed the dialog, left the input blank, or the dialog failed.
+ */
+async function GetNumberInput(options: GetNumberInputOptions): Promise<number | null> {
   try {
-    return await foundry.applications.api.DialogV2.prompt({
+    const value = await foundry.applications.api.DialogV2.prompt({
       window: { title: options.title },
       content: await foundry.applications.handlebars.renderTemplate('systems/gurps/templates/ui/get-number-input.hbs', {
         headerText: options.headerText,
@@ -29,10 +33,12 @@ async function GetNumberInput(options: GetNumberInputOptions): Promise<number> {
           (button.form!.elements as any).number.valueAsNumber,
       },
     })
+
+    return Number.isFinite(value) ? value : null
   } catch (err) {
     console.error('GetNumberInput: failed to open or process number input dialog.', err)
 
-    return options.value || 1
+    return null
   }
 }
 

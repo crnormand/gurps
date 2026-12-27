@@ -538,6 +538,14 @@ export const actionFuncs: Record<string, actionFunc> = {
           value: parsedRateOfFire,
         })
 
+        if (shots === null) {
+          // Returning false alone looks like a failed roll. This flag tells /if and multi-line chat commands
+          // that the user cancelled, so they stop too.
+          GURPS.stopActions = true
+
+          return false
+        }
+
         const bonusForNumberOfShots = MissileWeaponAttacks.calculateRoFModifier(shots)
 
         if (bonusForNumberOfShots !== 0)
