@@ -213,6 +213,9 @@ describe('prepareChatData', () => {
       ModifierBucket: {
         applyMods: mockApplyMods,
         currentSum: mockCurrentSum,
+        modifierStack: {
+          modifierList: [{ mod: '+1', modint: 1, desc: '*Costs 1FP', plus: true, tagged: false }],
+        },
       },
       lastTargetedRoll: {},
       SYSTEM_NAME: 'gurps',
@@ -242,6 +245,7 @@ describe('prepareChatData', () => {
   })
 
   test('does not apply empty modifier descriptions', async () => {
+    globalAny.GURPS.ModifierBucket.modifierStack.modifierList = [{ modint: 0, mod: '', desc: '' }] as Modifier[]
     mockApplyMods.mockReturnValue([{ modint: 0, mod: '', desc: '' }] as Modifier[])
 
     await prepareChatData(null, '1d', 'cr', null, null, undefined)
@@ -260,6 +264,7 @@ describe('prepareChatData', () => {
         return false
       })
 
+      globalAny.GURPS.ModifierBucket.modifierStack.modifierList = [{ modint: 7, mod: '+7', desc: 'test' }] as Modifier[]
       mockApplyMods.mockReturnValue([{ modint: 7, mod: '+7', desc: 'test' }] as Modifier[])
       mockCurrentSum.mockReturnValue(7)
       globalAny.game.settings.get = getSetting
@@ -415,6 +420,7 @@ describe('prepareChatData', () => {
       },
     ],
   ])('prepares chat data for damage formula %s', async (formula, damageType, targetmods, expected) => {
+    globalAny.GURPS.ModifierBucket.modifierStack.modifierList = targetmods
     mockApplyMods.mockReturnValue(targetmods)
     mockCurrentSum.mockReturnValue(targetmods.reduce((sum, mod) => sum + mod.modint, 0))
     const actor = { id: 'ACTOR_ID' } as Actor.Implementation
@@ -453,6 +459,7 @@ describe('prepareChatData', () => {
   })
 
   test('repeats the damage roll when event.data.repeat is 2', async () => {
+    globalAny.GURPS.ModifierBucket.modifierStack.modifierList = []
     const event = { shiftKey: false, ctrlKey: false, altKey: false, data: { repeat: 2 } } satisfies ActionFuncContext
 
     const result = await prepareChatData(null, '1d', 'cut', event, null, undefined)

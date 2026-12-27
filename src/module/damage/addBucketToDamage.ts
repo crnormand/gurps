@@ -109,7 +109,7 @@ export function parseDamageFormula(formula: string): ParsedDamage | null {
 
 export function addBucketToDamage(formula: string, addDamageType: boolean = true) {
   const dicePlusAdds = game.settings?.get(GURPS.SYSTEM_NAME, Settings.SETTING_MODIFY_DICE_PLUS_ADDS) ?? false
-  const modifiers = GURPS.ModifierBucket.applyMods([])
+  const modifiers = GURPS.ModifierBucket.modifierStack.modifierList ?? []
 
   return _addBucketToDamage(formula, addDamageType, dicePlusAdds, modifiers)
 }
@@ -159,7 +159,7 @@ export function getBucketMod(formula: string): number {
   const parsed = parseDamageFormula(formula)
 
   if (!parsed) return 0
-  const modifiers = GURPS.ModifierBucket.applyMods([])
+  const modifiers = GURPS.ModifierBucket.modifierStack.modifierList ?? []
 
   return getPerDiceModifier(modifiers, parsed.dice ?? 0)
 }

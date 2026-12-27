@@ -314,11 +314,6 @@ describe('addBucketToDamage', () => {
         modifierStack: {
           modifierList: [{ mod: String(bucketMod), modint: bucketMod, desc: '', plus: bucketMod >= 0, tagged: false }],
         },
-        applyMods: vi
-          .fn()
-          .mockReturnValue([
-            { mod: String(bucketMod), modint: bucketMod, desc: '', plus: bucketMod >= 0, tagged: false },
-          ]),
       },
       lastTargetedRoll: { margin: 4 },
     }
