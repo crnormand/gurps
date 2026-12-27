@@ -230,7 +230,7 @@ describe('prepareChatData', () => {
     const result = await prepareChatData(actor, '1d', 'cut', null, null, ['Target A', 'Target B'], null, 'neck')
 
     expect(mockRollCreate).toHaveBeenCalledTimes(2)
-    expect(mockRollCreate).toHaveBeenCalledWith('1d6[Damage]+0')
+    expect(mockRollCreate).toHaveBeenCalledWith('1d6[Damage]+1+0')
     expect(mockRoll.evaluate).toHaveBeenCalledTimes(2)
     expect(mockApplyModifierDescription).toHaveBeenNthCalledWith(1, actor, '*Costs 1FP')
     expect(mockApplyModifierDescription).toHaveBeenNthCalledWith(2, actor, '*Costs 1FP')

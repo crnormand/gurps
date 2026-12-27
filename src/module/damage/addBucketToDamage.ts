@@ -13,6 +13,28 @@ type ParsedDamage = {
   rollFormula: string
 }
 
+export function getPerDiceModifier(modifiers: Modifier[], numberOfDice: number): number {
+  return modifiers.reduce((sum, modifier) => {
+    const perTwoDiceMatch = modifier.desc?.match(/\*per2Dice\s*:\s*([+-]?\d+)/i)
+
+    if (perTwoDiceMatch) {
+      const perTwoDice = Number(perTwoDiceMatch[1])
+
+      return sum + Math.max(modifier.modint, perTwoDice * Math.floor(numberOfDice / 2))
+    }
+
+    const perDieMatch = modifier.desc?.match(/\*perDie\s*:\s*([+-]?\d+)/i)
+
+    if (perDieMatch) {
+      const perDie = Number(perDieMatch[1])
+
+      return sum + Math.max(modifier.modint, numberOfDice * perDie)
+    }
+
+    return sum + modifier.modint
+  }, 0)
+}
+
 /**
  * Recalculate the formula based on Modifier Bucket total.
  *
@@ -86,10 +108,10 @@ export function parseDamageFormula(formula: string): ParsedDamage | null {
 }
 
 export function addBucketToDamage(formula: string, addDamageType: boolean = true) {
-  const bucketMod = GURPS.ModifierBucket.currentSum()
   const dicePlusAdds = game.settings?.get(GURPS.SYSTEM_NAME, Settings.SETTING_MODIFY_DICE_PLUS_ADDS) ?? false
+  const modifiers = GURPS.ModifierBucket.applyMods([])
 
-  return _addBucketToDamage(formula, addDamageType, dicePlusAdds, bucketMod)
+  return _addBucketToDamage(formula, addDamageType, dicePlusAdds, modifiers)
 }
 
 export function applyDicePlusAddsToDamage(formula: string, addDamageType: boolean = true): string {
@@ -133,10 +155,26 @@ function _applyDicePlusAddsToDamage(damage: ParsedDamage, dicePlusAdds: boolean)
   }
 }
 
-export function _addBucketToDamage(formula: string, addDamageType: boolean, dicePlusAdds: boolean, bucketMod: number) {
+export function getBucketMod(formula: string): number {
+  const parsed = parseDamageFormula(formula)
+
+  if (!parsed) return 0
+  const modifiers = GURPS.ModifierBucket.applyMods([])
+
+  return getPerDiceModifier(modifiers, parsed.dice ?? 0)
+}
+
+export function _addBucketToDamage(
+  formula: string,
+  addDamageType: boolean,
+  dicePlusAdds: boolean,
+  modifiers: Modifier[]
+): string {
   const parsed = parseDamageFormula(formula)
 
   if (!parsed) return formula
+
+  const bucketMod = getPerDiceModifier(modifiers, parsed.dice ?? 0)
 
   const { add, addMargin } = parsed
   const newAdd =

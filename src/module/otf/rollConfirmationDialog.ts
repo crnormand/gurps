@@ -3,7 +3,7 @@ import { MeleeAttackModel } from '@module/action/melee-attack.js'
 import { RangedAttackModel } from '@module/action/ranged-attack.js'
 import { HitLocationEntryV2 } from '@module/actor/data/hit-location-entry.js'
 import { CombatOption } from '@module/combat/types.js'
-import { addBucketToDamage } from '@module/damage/addBucketToDamage.js'
+import { addBucketToDamage, getBucketMod } from '@module/damage/addBucketToDamage.js'
 import { ModelCollection } from '@module/data/model-collection.js'
 import GurpsWiring from '@module/gurps-wiring.js'
 import { ModifierLiterals } from '@module/modifier-bucket/tooltip-window.js'
@@ -580,7 +580,7 @@ class RollConfirmationDialog extends HandlebarsApplicationMixin(Application) {
         GURPS.DamageTables.woundModifiers[damageType]?.icon || '<i class="fa-solid fa-dice-d6"></i>'
       const damageTypeColor = GURPS.DamageTables.woundModifiers[damageType]?.color || '#772e21'
       const targetRoll = action.orig
-      const bucketTotal = GURPS.ModifierBucket.currentSum()
+      const bucketTotal = getBucketMod(displayFormula)
       const bucketRoll = bucketTotal !== 0 ? `(${bucketTotal > 0 ? '+' : ''}${bucketTotal})` : ''
       const bucketRollColor = bucketTotal > 0 ? 'darkgreen' : bucketTotal < 0 ? 'darkred' : '#a8a8a8'
       const useMinDamage = displayFormula.includes('!') && !displayFormula.startsWith('!')

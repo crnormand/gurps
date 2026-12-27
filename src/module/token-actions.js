@@ -304,75 +304,6 @@ export class TokenActions {
   }
 
   /**
-   * Return Strong Damage for AoA - Strong (B366)
-   *
-   * Some examples of damage expected:
-   * 1d-1 cr, 2d+1 cut, 1d+2 imp, 1d-1 pi+
-   *
-   * Rule is to increase damage +2 or +1 per die, which is greater, for ST based damage only.
-   *
-   * After that, we will use the optional rule (B377) to round damage: +4 points = +1d
-   *
-   * @param {string} damage
-   * @returns {string}
-   */
-  getStrongDamage(damage) {
-    const validTypes = [
-      'cr',
-      'crush',
-      'crushing',
-      'piercing',
-      'pi',
-      'pi+',
-      'pi-',
-      'pi++',
-      'small piercing',
-      'piercing-',
-      'large piercing',
-      'piercing+',
-      'huge piercing',
-      'piercing++',
-      'imp',
-      'impaling',
-      'cut',
-      'cutting',
-      'sw',
-      'swing',
-    ]
-    let dice = parseInt(damage.match(/(\d+)d/)?.[1] || 1)
-    const add = damage.match(/d([+-]\d+)/)?.[1] || 0
-    const damageType = damage.match(/\d\s(.+)/)?.[0] || ''
-
-    if (!validTypes.includes(damageType)) return damage
-    let newAdd = parseInt(add) + Math.max(dice, 2)
-
-    while (newAdd >= 4) {
-      newAdd -= 4
-      dice += 1
-    }
-
-    const plus = newAdd > 0 ? '+' : ''
-
-    return `${dice}d${plus}${newAdd !== 0 ? newAdd : ''} ${damageType}`.trim()
-  }
-
-  /**
-   * Return current Skill level for Move and Attack (B365)
-   *
-   * @param {int} skillLevel
-   * @param {string} attackType
-   * @param {int} weaponBulk
-   * @returns {number}
-   */
-  getMoveAndAttackLevel(skillLevel, attackType, weaponBulk = 0) {
-    if (attackType === 'melee') {
-      return Math.min(skillLevel - 4, 9)
-    }
-
-    return Math.min(skillLevel - Math.max(2, weaponBulk), 9)
-  }
-
-  /**
    * Get Effect Modifiers created by the Maneuver.
    *
    * We mark the maneuver modifiers with the '#maneuver' tag in effect description.
@@ -400,6 +331,10 @@ export class TokenActions {
           `${signal}${Math.abs(this.toHitBonus)} ${signalLabel} #hit #maneuver @man:${this.currentManeuver}`
         )
       }
+    }
+
+    if (this.currentManeuver === 'aoa_strong') {
+      maneuverModifiers.push(`+2 to damage AOA Strong *perDie:1 #damage #maneuver @man:${this.currentManeuver}`)
     }
 
     if (this.evaluateTurns > 0) {
