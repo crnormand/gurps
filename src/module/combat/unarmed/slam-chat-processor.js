@@ -1,10 +1,10 @@
 'use strict'
 
+import ChatProcessor from '@module/chat/chat-processor.js'
 import { ChatProcessors } from '@module/chat.js'
 import selectTarget from '@module/util/select-target.js'
 
-import ChatProcessor from './chat-processor.js'
-import { SlamCalculatorApp } from './slam-calculator-app.js'
+import { SlamCalculatorApp } from './slam-calculator-app.ts'
 
 /**
  * Handle the '/slam' command. Must have a selected actor.

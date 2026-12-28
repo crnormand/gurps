@@ -49,8 +49,8 @@ export async function calculateSlam(data: SlamCalculatorData) {
     : Unarmed.getSlamDamageBasic(attackerParticipant, targetParticipant, data.relativeSpeed) // Replace with alternative calculation if needed
 
   // Roll the damage dice for both attacker and target.
-  const attackResult = await rollSlamDamage(slamResult.attackerDamage)
-  const targetResult = await rollSlamDamage(slamResult.targetDamage)
+  const attackResult = await rollSlamDamage(slamResult.attackerDamage, data.attackerToken, data.targetToken)
+  const targetResult = await rollSlamDamage(slamResult.targetDamage, data.attackerToken, data.targetToken)
 
   // Determine the Slam effect based on the rolled damage.
   const slamEffect = Unarmed.determineSlamEffect(attackResult.result, targetResult.result)
@@ -99,14 +99,20 @@ export async function calculateSlam(data: SlamCalculatorData) {
   await ChatMessage.create({ content, rolls: [attackResult.roll, targetResult.roll] })
 }
 
-async function rollSlamDamage(damage: DamageRoll): Promise<DamageRollResult> {
+async function rollSlamDamage(damage: DamageRoll, _attacker: Token, _target?: Token): Promise<DamageRollResult> {
   const roll = Roll.create(damage.dice.formula())
 
-  await roll.evaluate()
-  const result = roll.total ?? 0
-  const isMinimum = result < 1 && damage.dice.minimum
+  if (_attacker) {
+    await roll.evaluate()
+    const result = roll.total ?? 0
+    const isMinimum = result < 1 && damage.dice.minimum
 
-  return { roll, result: isMinimum ? 1 : result, isMinimum }
+    return { roll, result: isMinimum ? 1 : result, isMinimum }
+  } else {
+    // Create damage OTF and roll it using the GURPS OTF system.
+
+    return { roll, result: roll.total ?? 0, isMinimum: false }
+  }
 }
 
 function determineSlamEffect(result: Unarmed.SlamResult, data: SlamCalculatorData): string {

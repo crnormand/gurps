@@ -2,7 +2,7 @@ import { Application } from '@gurps-types/foundry/application.js'
 import { Dice } from '@rules/dice.js'
 import { DeepPartial } from 'fvtt-types/utils'
 
-import { calculateSlam, SlamCalculatorData } from './slam-calculator.ts'
+import { calculateSlam, SlamCalculatorData } from './slam-calculator.js'
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
 

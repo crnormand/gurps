@@ -8,7 +8,6 @@ import { NpcInput } from '@module/util/npc-input.js'
 import { escapeHtml, isNiceDiceEnabled, makeRegexPatternFrom, splitArgs, wait } from '@util/utilities.js'
 
 import { AnimChatProcessor } from '../chat/anim.js'
-import SlamChatProcessor from '../chat/slam.js'
 import StatusChatProcessor from '../chat/status.js'
 import TrackerChatProcessor from '../chat/tracker.js'
 
@@ -44,7 +43,6 @@ export default function RegisterChatProcessors() {
   ChatProcessors.registerProcessor(new IfChatProcessor())
   ChatProcessors.registerProcessor(new SetEventFlagsChatProcessor())
   ChatProcessors.registerProcessor(new RemoteChatProcessor())
-  ChatProcessors.registerProcessor(new SlamChatProcessor())
   ChatProcessors.registerProcessor(new LightChatProcessor())
   ChatProcessors.registerProcessor(new ForceMigrateChatProcessor())
   ChatProcessors.registerProcessor(new ReimportChatProcessor())
