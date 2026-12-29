@@ -1948,7 +1948,10 @@
         "situation": {
           "label": "Situation"
         }
-      }
+      },
+      "from": "{situation} from {itemName}",
+      "to": "to {thing} {qualifier}",
+      "attractiveSex": "with those attracted to members of your sex "
     },
     "reactionMods": "Reaction Modifiers",
     "recalculate": "Recalculate",

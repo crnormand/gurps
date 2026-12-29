@@ -563,7 +563,7 @@ Portrait will not be imported.`
       if (oldLocations.length !== newLocations.length) return false
 
       for (let i = 0; i < oldLocations.length; i++) {
-        if (!foundry.utils.objectsEqual(oldLocations[i], newLocations[i] as AnyObject)) return false
+        if (!foundry.utils.equals(oldLocations[i], newLocations[i] as AnyObject)) return false
       }
 
       return true
@@ -707,6 +707,60 @@ Portrait will not be imported.`
             return true
           })
           .map(action => [action._id, action])
+      )
+    }
+
+    if (item.bonuses) {
+      system._reactions = Object.fromEntries(
+        (
+          item.bonuses.filter(
+            bonus => ['reaction', 'appealing', 'unappealing'].includes(bonus.targetname) && bonus.value
+          ) ?? []
+        ).map(bonus => {
+          const _id = foundry.utils.randomID()
+
+          const amount = bonus.value
+
+          //we need to add a qualifier to the situation if the bonus is appealing or unappealing, since otherwise GGA will aggregate the bonus with other bonuses that have the same situation, which is not what we want.
+          const qualifier =
+            bonus.targetname === 'appealing'
+              ? (game.i18n?.localize('GURPS.reactionModifier.attractiveSex') ?? '')
+              : bonus.notes
+                ? `${bonus.notes} `
+                : ''
+
+          return [
+            _id,
+            {
+              _id,
+              modifier: amount,
+              situation: qualifier,
+              modifierTags: '',
+            },
+          ]
+        })
+      )
+    }
+
+    if (item.conditionals) {
+      system._conditionalmods = Object.fromEntries(
+        (item.conditionals.filter(bonus => !!bonus.value) ?? []).map(bonus => {
+          const _id = foundry.utils.randomID()
+
+          const amount = bonus.value
+
+          const qualifier = bonus.notes ? `${bonus.notes}` : ''
+
+          return [
+            _id,
+            {
+              _id,
+              modifier: amount,
+              situation: game.i18n?.localize('GURPS.reactionModifier.to', { thing: bonus.targetname, qualifier }),
+              modifierTags: '',
+            },
+          ]
+        })
       )
     }
 

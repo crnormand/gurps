@@ -47,11 +47,14 @@ class ConditionalModifier extends PseudoDocument<ConditionalModifier.Schema> {
   /* ---------------------------------------- */
 
   override toDisplayItem(): DisplayConditionalModifier {
+    const itemName = this.item.system.toDisplayItem?.().fullName
+    const situation = game.i18n?.localize('GURPS.reactionModifier.from', { situation: this.situation, itemName }) ?? ''
+
     return foundry.utils.mergeObject(super.toDisplayItem(), {
-      situation: this.situation,
+      situation: situation,
       modifier: this.modifier,
       otf: {
-        modifier: `${this.modifier.signedString()} ${this.situation}`,
+        modifier: `${this.modifier.signedString()} ${situation}`,
       },
     })
   }
@@ -92,11 +95,14 @@ class ReactionModifier extends PseudoDocument<ConditionalModifier.Schema> {
   /* ---------------------------------------- */
 
   override toDisplayItem(): DisplayConditionalModifier {
+    const itemName = this.item.system.toDisplayItem?.().fullName
+    const situation = game.i18n?.localize('GURPS.reactionModifier.from', { situation: this.situation, itemName }) ?? ''
+
     return foundry.utils.mergeObject(super.toDisplayItem(), {
-      situation: this.situation,
+      situation: situation,
       modifier: this.modifier,
       otf: {
-        modifier: `${this.modifier.signedString()} ${this.situation}`,
+        modifier: `${this.modifier.signedString()} ${situation}`,
       },
     })
   }

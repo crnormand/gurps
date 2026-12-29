@@ -739,7 +739,10 @@
         "situation": {
           "label": "Ситуация"
         }
-      }
+      },
+      "from": "{situation} из {itemName}",
+      "to": "для {thing} {qualifier}",
+      "attractiveSex": "с теми, кто испытывает влечение к представителям вашего пола "
     },
     "conditionalMods": "Условные модификаторы",
     "conditions": "Статус",

@@ -515,7 +515,7 @@ export class ModifierBucket extends foundry.appv1.api.Application {
   clearTaggedModifiers(update = true) {
     this.modifierStack.modifierList = this.modifierStack.modifierList.filter(mod => !mod.tagged)
     this.modifierStack.sum()
-    this.modifierStack.maxTotal = undefined
+    this.modifierStack.maxTotal = null
     if (update) this.refresh()
   }
 
