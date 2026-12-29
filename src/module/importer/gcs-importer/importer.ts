@@ -629,7 +629,7 @@ Portrait will not be imported.`
       if (oldLocations.length !== newLocations.length) return false
 
       for (let i = 0; i < oldLocations.length; i++) {
-        if (!foundry.utils.objectsEqual(oldLocations[i], newLocations[i] as AnyObject)) return false
+        if (!foundry.utils.equals(oldLocations[i], newLocations[i] as AnyObject)) return false
       }
 
       return true

@@ -739,7 +739,10 @@
         "situation": {
           "label": "Situação"
         }
-      }
+      },
+      "from": "{situation} de {itemName}",
+      "to": "para {thing} {qualifier}",
+      "attractiveSex": "com aqueles atraídos por membros do seu sexo "
     },
     "conditionalMods": "Modificadores Condicionais",
     "conditions": "Condições",

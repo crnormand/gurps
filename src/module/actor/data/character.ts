@@ -225,7 +225,7 @@ class CharacterModel extends BaseActorModel<CharacterSchema> {
   getReactionsAndModifiers(key: 'reactions' | 'conditionalmods'): ReactionModifier[] | ConditionalModifier[] {
     return this.parent.items.reduce((acc: (ReactionModifier | ConditionalModifier)[], item) => {
       for (const newMod of item.system[key] ?? []) {
-        const existingMod = acc.find(mod => mod.situation === newMod.situation)
+        const existingMod = acc.find(mod => mod.situation === newMod.situation && mod.item.uuid === newMod.item.uuid)
 
         if (existingMod) existingMod.modifier += newMod.modifier
         else acc.push(newMod)
