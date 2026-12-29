@@ -63,7 +63,7 @@ export async function calculateSlam(data: SlamCalculatorData) {
   const effectText = determineSlamEffect(slamEffect, data)
 
   const content = await foundry.applications.handlebars.renderTemplate(
-    'systems/gurps/templates/slam-calculator/results.hbs',
+    'systems/gurps/templates/combat/slam-calculator/results.hbs',
     {
       attackerName: data.attackerName,
       targetName: data.targetName,

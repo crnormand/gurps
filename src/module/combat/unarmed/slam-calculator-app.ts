@@ -95,11 +95,11 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
   }
 
   static override PARTS: Record<string, foundry.applications.api.HandlebarsApplicationMixin.HandlebarsTemplatePart> = {
-    header: { template: 'systems/gurps/templates/slam-calculator/header.hbs' },
-    attacker: { template: 'systems/gurps/templates/slam-calculator/attacker.hbs' },
-    target: { template: 'systems/gurps/templates/slam-calculator/target.hbs' },
-    velocity: { template: 'systems/gurps/templates/slam-calculator/velocity.hbs' },
-    footer: { template: 'systems/gurps/templates/slam-calculator/footer.hbs' },
+    header: { template: 'systems/gurps/templates/combat/slam-calculator/header.hbs' },
+    attacker: { template: 'systems/gurps/templates/combat/slam-calculator/attacker.hbs' },
+    target: { template: 'systems/gurps/templates/combat/slam-calculator/target.hbs' },
+    velocity: { template: 'systems/gurps/templates/combat/slam-calculator/velocity.hbs' },
+    footer: { template: 'systems/gurps/templates/combat/slam-calculator/footer.hbs' },
   }
 
   get relativeSpeed(): number {
