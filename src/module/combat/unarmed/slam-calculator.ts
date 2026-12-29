@@ -57,7 +57,8 @@ export async function calculateSlam(data: SlamCalculatorData) {
   const slamEffect = Unarmed.determineSlamEffect(attackResult.result, targetResult.result)
 
   // If target.effect === fallsDown or dxCheck, and target token does not exist, set the "unselect" flag.
-  const unselectFlag = (slamEffect.targetResult === 'fallsDown' || slamEffect.targetResult === 'dxCheck') && !data.targetToken
+  const unselectFlag =
+    (slamEffect.targetResult === 'fallsDown' || slamEffect.targetResult === 'dxCheck') && !data.targetToken
 
   const effectText = determineSlamEffect(slamEffect, data)
 
