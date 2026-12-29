@@ -51,14 +51,14 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     this.data.attackerToken = attacker
     this.data.attackerName = attacker.name
     this.data.attackerHp = attacker.actor!.system.HP?.max ?? 10
-    this.data.attackerThr = (attacker.actor!.system.thrust as string) ?? '1d-5'
+    this.data.attackerThr = (attacker.actor!.system.thrust as string) || '1d-5'
     this.data.attackerSpeed = parseInt(String(attacker.actor!.system.basicmove?.value)) ?? 5
     this.data.shieldDB = 0
 
     this.data.targetToken = target
     this.data.targetName = target ? target.name : 'Unknown'
     this.data.targetHp = target ? (target.actor!.system.HP!.max ?? 10) : 10
-    this.data.targetThr = target ? (target.actor!.system.thrust as string) : '1d-5'
+    this.data.targetThr = (target?.actor?.system.thrust as string) || '1d-5'
     this.data.targetSpeed = 0
 
     this.data.relativeSpeed = this.relativeSpeed
