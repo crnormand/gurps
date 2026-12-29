@@ -97,7 +97,7 @@ export async function rollDamageV2(
     damagetype: damageRoll.type.abbreviation,
     targetedTokens: target && target.id ? [target.id] : [],
     sourceId: token?.id ?? undefined,
-    blindroll: false,
+    blindroll: messageMode?.isBlind ?? false,
     accumulate: false,
     orig: damageRoll.toString(),
   }
@@ -132,6 +132,6 @@ export async function rollDamageV2(
     action.targetedTokens ?? [],
     action.extdamagetype ?? null,
     action.hitlocation ?? null,
-    messageMode?.isBlind ?? false
+    action.blindroll ?? false
   )
 }
