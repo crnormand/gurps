@@ -19,7 +19,7 @@
           {{#if ../useDFRPGRules}}
             <div><strong>{{localize 'GURPS.thrust'}}:</strong> {{thrust}}</div>
             <div>&minus;2 {{localize 'GURPS.slamDamageModifier'}}</div>
-            {{../moveModifier}} {{localize 'GURPS.slamRelativeVelocity'}} {{../relativeSpeed}}
+            {{moveModifier}} {{localize 'GURPS.slamRelativeVelocity'}} ({{../relativeSpeed}})
           {{else}}
             <div>{{localize 'GURPS.HP'}} {{hp}}
             &times; {{../relativeSpeed}} {{localize 'GURPS.slamRelativeVelocity'}}
@@ -39,8 +39,8 @@
       </div>
     </details>
   {{/each}}
+  <div class='roll-result'>{{effectText}}</div>
   {{#if unselectFlag}}
     <div class='unselect-flag'>{{localize 'GURPS.unselectTarget'}}</div>
   {{/if}}
-  <div class='roll-result'>{{effectText}}</div>
 </div>

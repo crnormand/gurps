@@ -85,8 +85,18 @@ export namespace Unarmed {
     }
   }
 
-  export function getSlamMoveModifier(hexesMoved: number): number {
-    return sizeSpeedRangeTable.linearMeasurementToSize(hexesMoved)
+  /**
+   * Calculate the movement modifier for a slam based on the number of hexes moved and the damage roll:
+   *
+   * Look up how many hexes (yards) the Attacker ran this turn in the “Linear Measurement” column of Size and
+   * Speed/Range Table and add the corresponding “Size” modifier to each die of damage rolled by both sides.
+   *
+   * @param damageRoll The damage roll to modify.
+   * @param hexesMoved The number of hexes the attacker moved.
+   * @returns The movement modifier to be added to the damage roll.
+   */
+  export function getSlamMoveModifier(damageRoll: DamageRoll, hexesMoved: number): number {
+    return sizeSpeedRangeTable.linearMeasurementToSize(hexesMoved) * damageRoll.dice.number
   }
 
   /**
@@ -122,10 +132,8 @@ export namespace Unarmed {
 
     // Look up how many hexes (yards) the Attacker ran this turn in the “Linear Measurement” column of Size and
     // Speed/Range Table and add the corresponding “Size” modifier to each die of damage rolled by both sides.
-    const moveModifier = getSlamMoveModifier(attackerHexesMoved)
-
-    attackerDamage = attackerDamage.add(moveModifier * attackerDamage.dice.number)
-    targetDamage = targetDamage.add(moveModifier * targetDamage.dice.number)
+    attackerDamage = attackerDamage.add(getSlamMoveModifier(attackerDamage, attackerHexesMoved))
+    targetDamage = targetDamage.add(getSlamMoveModifier(targetDamage, attackerHexesMoved))
 
     // Add the shield’s Defense Bonus to the Attacker's damage roll and subtract it from the Defender’s damage roll.
     attackerDamage = attackerDamage.add(attacker.shieldBonus ?? 0)

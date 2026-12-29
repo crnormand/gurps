@@ -69,7 +69,6 @@ export async function calculateSlam(data: SlamCalculatorData) {
       targetName: data.targetName,
       useDFRPGRules: data.useDFRPGRules,
       relativeSpeed: data.relativeSpeed,
-      moveModifier: displayAsNumber(Unarmed.getSlamMoveModifier(data.relativeSpeed)),
       effectText,
       unselectFlag,
       participants: [
@@ -77,8 +76,9 @@ export async function calculateSlam(data: SlamCalculatorData) {
           {
             name: data.attackerName,
             hp: data.attackerHp,
-            thrust: Dice.factory(data.attackerThr ?? '1d-1').toString(),
+            thrust: data.attackerThr,
             shieldDB: data.shieldDB,
+            relativeSpeed: data.relativeSpeed,
           },
           data.useDFRPGRules
             ? Unarmed.calculateSlamDamageRollDFRPG({ participant: attackerParticipant, velocity: data.relativeSpeed })
@@ -90,8 +90,9 @@ export async function calculateSlam(data: SlamCalculatorData) {
           {
             name: data.targetName,
             hp: data.targetHp,
-            thrust: Dice.factory(data.targetThr ?? '1d-1').toString(),
+            thrust: data.targetThr,
             shieldDB: -data.shieldDB,
+            relativeSpeed: data.relativeSpeed,
           },
           data.useDFRPGRules
             ? Unarmed.calculateSlamDamageRollDFRPG({ participant: targetParticipant, velocity: data.relativeSpeed })
@@ -157,7 +158,7 @@ function determineSlamEffect(result: Unarmed.SlamResult, data: SlamCalculatorDat
 }
 
 function getParticipantChatData(
-  data: { name: string; hp: number; thrust: string; shieldDB: number },
+  data: { name: string; hp: number; thrust: string; shieldDB: number; relativeSpeed: number },
   damage: DamageRoll,
   slamResult: DamageRoll,
   result: DamageRollResult
@@ -168,7 +169,7 @@ function getParticipantChatData(
     name: data.name,
     hp: data.hp,
     baseDice: damage.dice.toString(),
-    thrust: data.thrust,
+    thrust: Dice.factory(data.thrust ?? '1d-1').toString(),
     shieldDB: data.shieldDB ? displayAsNumber(data.shieldDB) : '',
     dice: slamResult.dice.toString(),
     modifier: formatModifierString(slamResult.dice.modifier),
@@ -176,6 +177,7 @@ function getParticipantChatData(
     result: result.result,
     rolled: result.roll!.total ?? 0,
     isMinimum: result.isMinimum,
+    moveModifier: displayAsNumber(Unarmed.getSlamMoveModifier(slamResult, data.relativeSpeed)),
   }
 }
 
