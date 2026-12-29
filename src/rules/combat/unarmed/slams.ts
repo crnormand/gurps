@@ -124,8 +124,8 @@ export namespace Unarmed {
     // Speed/Range Table and add the corresponding “Size” modifier to each die of damage rolled by both sides.
     const moveModifier = getSlamMoveModifier(attackerHexesMoved)
 
-    attackerDamage = attackerDamage.add(moveModifier)
-    targetDamage = targetDamage.add(moveModifier)
+    attackerDamage = attackerDamage.add(moveModifier * attackerDamage.dice.number)
+    targetDamage = targetDamage.add(moveModifier * targetDamage.dice.number)
 
     // Add the shield’s Defense Bonus to the Attacker's damage roll and subtract it from the Defender’s damage roll.
     attackerDamage = attackerDamage.add(attacker.shieldBonus ?? 0)
@@ -147,7 +147,7 @@ export namespace Unarmed {
       targetResult: 'unaffected',
     }
 
-    if (attackerResult > targetResult * 2) result.targetResult = 'fallsDown'
+    if (attackerResult >= targetResult * 2) result.targetResult = 'fallsDown'
     else if (attackerResult > targetResult) result.targetResult = 'dxCheck'
     else if (targetResult > attackerResult * 2) result.attackerResult = 'fallsDown'
     else if (targetResult > attackerResult) result.attackerResult = 'dxCheck'

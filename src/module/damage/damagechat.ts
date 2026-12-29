@@ -200,10 +200,17 @@ function makeChatContextData(
   targetmods: Modifier[],
   draggableData: DamageRollData[]
 ): ChatContextData {
-  const firstTargetId = draggableData.find(it => it.target != null)?.target
+  // draggableData may contain "target" as either the name of the token, or its ID. Determine which it is.
+  const firstTargetId = draggableData[0]?.target
   const firstTarget = canvas?.tokens?.get(firstTargetId ?? '')
 
-  const userTarget = firstTarget ?? game.user?.targets.values().next().value
+  // Is firstTarget the ID of a token on the canvas?
+  const isFirstTargetIdValid = canvas?.tokens?.get(firstTargetId ?? '') != null
+
+  const userTarget = isFirstTargetIdValid ? firstTarget : game.user?.targets.values().next().value
+
+  // Replace draggableData.target with the resolved userTarget.name if it was originally an ID.
+  if (isFirstTargetIdValid && userTarget?.name) draggableData[0].target = userTarget.name
 
   let damageType = diceData.damageType === 'dmg' ? '' : diceData.damageType
 
@@ -318,7 +325,7 @@ export function createDamageRollData(
 
   const loaded = roll.isLoaded
 
-  const b378 = rolledTotal < diceData.min && diceData.damageType !== 'cr'
+  const b378 = rolledTotal < diceData.min
   const rollTotal = rolledTotal < diceData.min ? diceData.min : rolledTotal
 
   const damage = rollTotal * diceData.multiplier

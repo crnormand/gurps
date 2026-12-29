@@ -21,6 +21,18 @@ export class DamageRoll {
     return this.dice.modifier
   }
 
+  /**
+   * B378: A negative modifier can’t reduce damage below 0 if the attack does crushing damage, or below 1 if it does
+   * any other type of damage.
+   * @param value
+   * @returns
+   */
+  adjustDamage(value: number): number {
+    const minimum = this.type === DamageRoll.CRUSHING ? 0 : 1
+
+    return Math.max(value, minimum)
+  }
+
   toString(): string {
     return `${this.dice.toString()} ${this.type.abbreviation}`
   }

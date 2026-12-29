@@ -47,6 +47,7 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
 
     this.data.useDFRPGRules = true
 
+    if (!attacker) throw new Error('Attacker token is required')
     this.data.attackerToken = attacker
     this.data.attackerName = attacker.name
     this.data.attackerHp = attacker.actor!.system.HP?.max ?? 10
