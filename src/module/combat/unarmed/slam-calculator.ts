@@ -34,13 +34,13 @@ export async function calculateSlam(data: SlamCalculatorData) {
   //Get the damage rolls from the @rules module.
   const attackerParticipant: Unarmed.SlamParticipant = {
     hitPoints: data.attackerHp,
-    damageThrust: Dice.factory(data.attackerThr),
+    damageThrust: Dice.factory(data.attackerThr ?? '1d-1'),
     shieldBonus: data.shieldDB,
   }
 
   const targetParticipant: Unarmed.SlamParticipant = {
     hitPoints: data.targetHp,
-    damageThrust: Dice.factory(data.targetThr),
+    damageThrust: Dice.factory(data.targetThr ?? '1d-1'),
     shieldBonus: 0,
   }
 
@@ -77,7 +77,7 @@ export async function calculateSlam(data: SlamCalculatorData) {
           {
             name: data.attackerName,
             hp: data.attackerHp,
-            thrust: Dice.factory(data.attackerThr).toString(),
+            thrust: Dice.factory(data.attackerThr ?? '1d-1').toString(),
             shieldDB: data.shieldDB,
           },
           data.useDFRPGRules
@@ -90,7 +90,7 @@ export async function calculateSlam(data: SlamCalculatorData) {
           {
             name: data.targetName,
             hp: data.targetHp,
-            thrust: Dice.factory(data.targetThr).toString(),
+            thrust: Dice.factory(data.targetThr ?? '1d-1').toString(),
             shieldDB: -data.shieldDB,
           },
           data.useDFRPGRules
