@@ -147,9 +147,9 @@ export namespace Unarmed {
       targetResult: 'unaffected',
     }
 
-    if (attackerResult >= targetResult * 2) result.targetResult = 'fallsDown'
+    if (attackerResult > 0 && attackerResult >= targetResult * 2) result.targetResult = 'fallsDown'
     else if (attackerResult > targetResult) result.targetResult = 'dxCheck'
-    else if (targetResult > attackerResult * 2) result.attackerResult = 'fallsDown'
+    else if (targetResult > 0 && targetResult >= attackerResult * 2) result.attackerResult = 'fallsDown'
     else if (targetResult > attackerResult) result.attackerResult = 'dxCheck'
 
     return result

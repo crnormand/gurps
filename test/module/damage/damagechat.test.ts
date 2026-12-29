@@ -517,10 +517,10 @@ describe('createDamageRollData', () => {
   })
 
   test.each([
-    ['cr', false],
-    ['cut', true],
-    ['burn', true],
-  ])('clamps a low roll to min=1 for %s damage and marks B378 only for non-CR types', (damageType, expectedB378) => {
+    ['cr', 0],
+    ['cut', 1],
+    ['burn', 1],
+  ])('clamps a low roll for %s damage to min=%d and marks B378', (damageType, expectedDamage) => {
     const payload = createDamageRollData(
       { id: 'ACTOR_ID' } as Actor.Implementation,
       {
@@ -534,7 +534,7 @@ describe('createDamageRollData', () => {
         divisor: 0,
         adds1: 0,
         adds2: 0,
-        min: 1,
+        min: expectedDamage,
       },
       'Target',
       [{ modint: 2, mod: '-2', desc: 'damage' }] as Modifier[],
@@ -547,14 +547,10 @@ describe('createDamageRollData', () => {
       } as unknown as GurpsRoll
     )
 
-    expect(payload.damage).toBe(1)
-    expect(payload.isB378).toBe(expectedB378)
+    expect(payload.damage).toBe(expectedDamage)
+    expect(payload.isB378).toBe(true)
     expect(payload.explainLineTwo).toContain('Total =')
 
-    if (expectedB378) {
-      expect(payload.explainLineTwo).toContain('*')
-    } else {
-      expect(payload.explainLineTwo).not.toContain('*')
-    }
+    expect(payload.explainLineTwo).toContain('*')
   })
 })

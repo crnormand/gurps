@@ -2441,6 +2441,7 @@
     "transferAll": "Перенести всё",
     "TransferTo": "Перенести в {name}",
     "twoHandLift": "Подъём двумя руками",
+    "unselectTarget": "Выберите цель перед нажатием",
     "update": "Обновить",
     "usage": "Режим",
     "useBreakpoints": "Использовать контрольные точки",

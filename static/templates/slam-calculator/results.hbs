@@ -39,5 +39,8 @@
       </div>
     </details>
   {{/each}}
+  {{#if unselectFlag}}
+    <div class='unselect-flag'>{{localize 'GURPS.unselectTarget'}}</div>
+  {{/if}}
   <div class='roll-result'>{{effectText}}</div>
 </div>

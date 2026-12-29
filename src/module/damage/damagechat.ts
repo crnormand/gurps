@@ -145,7 +145,7 @@ async function _createChatMessage(
 
   const options = { messageMode: messageMode.value }
 
-  ChatMessage.create(messageData, options)
+  await ChatMessage.create(messageData, options)
 }
 
 export async function prepareChatData(

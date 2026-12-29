@@ -55,6 +55,10 @@ export async function calculateSlam(data: SlamCalculatorData) {
 
   // Determine the Slam effect based on the rolled damage.
   const slamEffect = Unarmed.determineSlamEffect(attackResult.result, targetResult.result)
+
+  // If target.effect === fallsDown or dxCheck, and target token does not exist, set the "unselect" flag.
+  const unselectFlag = (slamEffect.targetResult === 'fallsDown' || slamEffect.targetResult === 'dxCheck') && !data.targetToken
+
   const effectText = determineSlamEffect(slamEffect, data)
 
   const content = await foundry.applications.handlebars.renderTemplate(
@@ -66,6 +70,7 @@ export async function calculateSlam(data: SlamCalculatorData) {
       relativeSpeed: data.relativeSpeed,
       moveModifier: displayAsNumber(Unarmed.getSlamMoveModifier(data.relativeSpeed)),
       effectText,
+      unselectFlag,
       participants: [
         getParticipantChatData(
           {
@@ -113,7 +118,7 @@ async function rollSlamDamage(
     false
   )
 
-  const rollData = chatContextData?.draggableData.shift()
+  const rollData = chatContextData?.draggableData[0]
 
   return {
     roll: rollData!.roll,
