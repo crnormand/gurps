@@ -11,10 +11,23 @@ import type { CombatOption, CombatOptionSection, CombatOptionSettings } from './
 export const COMBAT_OPTIONS: readonly CombatOption[] = [
   // --- Melee Attack (B365, MA99-100, MA113, B369-370) ---
   { id: 'aoaDetermined', section: 'melee', mod: '+4', maneuvers: ['aoa_determined'], rollTypes: ['allMeleeRolls'] },
-  { id: 'aoaStrong', section: 'melee', mod: '+2', maneuvers: ['aoa_strong'], rollTypes: ['allDamageRolls'] },
+  {
+    id: 'aoaStrong',
+    section: 'melee',
+    mod: '+2',
+    suffix: ' *perDie:1',
+    maneuvers: ['aoa_strong'],
+    rollTypes: ['allDamageRolls'],
+  },
   // Committed Attack (MA99) has no melee maneuver of its own; only the On Target ranged variants exist.
   { id: 'committedDetermined', section: 'melee', mod: '+2', rollTypes: ['allMeleeRolls'] },
-  { id: 'committedStrong', section: 'melee', mod: '+1', rollTypes: ['allDamageRolls'] },
+  {
+    id: 'committedStrong',
+    section: 'melee',
+    mod: '+1',
+    suffix: ' *per2Dice:1',
+    rollTypes: ['allDamageRolls'],
+  },
   { id: 'telegraphic', section: 'melee', mod: '+4', rollTypes: ['allMeleeRolls'] },
   {
     id: 'moveAndAttack',
