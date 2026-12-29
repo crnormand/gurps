@@ -1175,7 +1175,7 @@ export const GURPSActiveEffectsChanges = {
   'system.conditions.posture': 'GURPS.posture',
   'system.conditions.reeling': 'GURPS.status.Reeling',
   'system.conditions.self.modifiers': 'GURPS.selfModifiers',
-  'system.conditions.target.modifiers': 'GURPS.targetModifiers',
+  'system.conditions.target.modifiers': 'GURPS.effectModifiers.target',
   'system.moveoverride.maneuver': 'GURPS.moveManeuver',
   'system.moveoverride.posture': 'GURPS.movePosture',
   'system.attributes.ST.import': 'GURPS.strength',

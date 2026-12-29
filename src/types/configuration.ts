@@ -148,6 +148,9 @@ declare module 'fvtt-types/configuration' {
     'gurps.damage.simple-add': foundry.data.fields.BooleanField
     'gurps.damage.show-the-math': foundry.data.fields.BooleanField
 
+    /** UI */
+    'gurps.ui.showEffectModifiers': boolean
+
     /** Importer */
     'gurps.importer.auto-ignore-qty': foundry.data.fields.BooleanField<{ initial: true }>
     'gurps.importer.display-preserve-qty-flag': foundry.data.fields.BooleanField

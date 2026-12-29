@@ -25,7 +25,7 @@ import {
 } from '@util/utilities.js'
 
 import { ActionModule } from './action/index.js'
-import { EffectModifierControl } from './actor/effect-modifier-control.js'
+import { EffectModifierControl } from './actor/effect-modifier-panel.js'
 import { Actor } from './actor/index.js'
 import { Canvas } from './canvas/index.js'
 import RegisterChatProcessors from './chat/chat-processors.js'

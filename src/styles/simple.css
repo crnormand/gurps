@@ -754,10 +754,6 @@
   border-bottom: 1px solid lightgray;
 }
 
-.sidebar-popout.effect-modifiers-app {
-  min-height: unset;
-}
-
 body {
   font-family: Verdana, sans-serif;
   padding: 0;
