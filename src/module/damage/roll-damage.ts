@@ -132,6 +132,6 @@ export async function rollDamageV2(
     action.targetedTokens ?? [],
     action.extdamagetype ?? null,
     action.hitlocation ?? null,
-    action.blindroll ?? messageMode === MessageMode.Blind
+    action.blindroll ?? messageMode?.isBlind ?? false
   )
 }
