@@ -4,7 +4,7 @@ import { ActionFuncContext } from '@module/otf/actionFuncs.js'
 import { applyModifierDescription } from '@module/otf/description-utilities.js'
 import { calculateMessageMode } from '@module/otf/dieroll.js'
 import { FoundryUtils } from '@module/util/foundry-utils.js'
-import { d6ify, generateUniqueId, isNiceDiceEnabled, makeElementDraggable } from '@util/utilities.js'
+import { d6ify, generateUniqueId, makeElementDraggable } from '@util/utilities.js'
 
 import { DragDropType } from '../drag-drop-types.js'
 
@@ -44,7 +44,7 @@ export type DamageRollData = {
 }
 
 // context Data for the damage chat message. This is used to render the damage chat message template.
-type ChatContextData = {
+export type ChatContextData = {
   draggableData: DamageRollData[]
   rolled: boolean
   dice: string
@@ -76,6 +76,8 @@ type MessageData = {
   }
 }
 
+// TODO Rewrite this in a much better way -- determine die roll, then result, then chat message...
+// TODO Also normalize using DamageRoll everywhere...
 export async function createDamageChatMessage(
   actor: Actor.Implementation | null,
   actionFormula: string,
@@ -86,7 +88,7 @@ export async function createDamageChatMessage(
   extdamagetype: string | null,
   hitlocation: string | null,
   isBlindRoll: boolean
-) {
+): Promise<ChatContextData | undefined> {
   const chatContextData = await prepareChatData(
     actor,
     actionFormula,
@@ -103,6 +105,8 @@ export async function createDamageChatMessage(
   }
 
   await _createChatMessage(actor, chatContextData, isBlindRoll, event)
+
+  return chatContextData
 }
 
 async function _createChatMessage(
@@ -137,47 +141,11 @@ async function _createChatMessage(
     },
   }
 
-  if (isNiceDiceEnabled()) {
-    show3DDice(chatContextData.draggableData)
-  } else {
-    messageData.sound = CONFIG.sounds.dice
-  }
-
   ChatMessage.applyMode(messageData, messageMode.value)
 
   const options = { messageMode: messageMode.value }
 
   ChatMessage.create(messageData, options)
-}
-
-function show3DDice(rollData: DamageRollData[]) {
-  const rolls = rollData.map(data => data.roll)
-  const throws = []
-  const dice: { result: any; resultLabel: any; type: string; vectors: never[]; options: object }[] = []
-
-  rolls.shift() // The first roll will be handled by DSN's chat handler... the rest we will manually roll
-  rolls.forEach(roll => {
-    roll.dice.forEach(die => {
-      const type = 'd' + die.faces
-
-      die.results.forEach(result =>
-        dice.push({
-          result: result.result,
-          resultLabel: result.result,
-          type: type,
-          vectors: [],
-          options: {},
-        })
-      )
-    })
-  })
-  throws.push({ dice: dice })
-
-  if (dice.length > 0) {
-    // The user made a "multi-damage" roll... let them see the dice!
-    // @ts-expect-error - dice3d is added by Dice So Nice module and not in core types
-    game.dice3d.show({ throws: throws })
-  }
 }
 
 export async function prepareChatData(
@@ -232,7 +200,10 @@ function makeChatContextData(
   targetmods: Modifier[],
   draggableData: DamageRollData[]
 ): ChatContextData {
-  const userTarget = game.user?.targets.values().next().value
+  const firstTargetId = draggableData.find(it => it.target != null)?.target
+  const firstTarget = canvas?.tokens?.get(firstTargetId ?? '')
+
+  const userTarget = firstTarget ?? game.user?.targets.values().next().value
 
   let damageType = diceData.damageType === 'dmg' ? '' : diceData.damageType
 

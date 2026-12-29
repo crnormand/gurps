@@ -5,7 +5,7 @@ import { DamageTable } from './damage-tables.js'
 import { preloadDamageDragImage, renderDamageChat } from './damagechat.js'
 import { calculateAndSelectTargetsForDamage } from './damageDrop.js'
 import { resolveDamageRollAction } from './resolve-damage-roll-action.js'
-import { rollDamage } from './roll-damage.js'
+import { rollDamage, rollDamageV2 } from './roll-damage.js'
 import initializeGameSettings, {
   defaultADDAction,
   defaultHitLocation,
@@ -20,6 +20,7 @@ import initializeGameSettings, {
 
 interface DamageModule extends GurpsModule {
   rollDamage: typeof rollDamage
+  rollDamageV2: typeof rollDamageV2
   calculateAndSelectTargetsForDamage: typeof calculateAndSelectTargetsForDamage
   settings: {
     isSimpleADD: () => boolean
@@ -65,6 +66,7 @@ function init() {
 export const Damage: DamageModule = {
   init,
   rollDamage,
+  rollDamageV2,
   calculateAndSelectTargetsForDamage,
   settings: {
     isSimpleADD,

@@ -4,9 +4,11 @@ import { RollConfirmationDialog } from '@module/otf/rollConfirmationDialog.js'
 import { DamageAction, DerivedDamageAction } from '@module/otf/types.js'
 import { FoundryUtils, MessageMode } from '@module/util/foundry-utils.js'
 import * as Settings from '@module/util/miscellaneous-settings.js'
+import { DamageRoll } from '@rules/combat/damage/damage-roll.js'
 
-import { createDamageChatMessage } from './damagechat.js'
+import { ChatContextData, createDamageChatMessage } from './damagechat.js'
 
+// TODO See if I can entirely retire this function and rely solely on rollDamageV2.
 export async function rollDamage(
   canRoll: any,
   token: Token | null,
@@ -78,4 +80,58 @@ export async function rollDamage(
 
     return true
   }
+}
+
+export async function rollDamageV2(
+  token: foundry.canvas.placeables.Token.Implementation | null,
+  damageRoll: DamageRoll,
+  target: foundry.canvas.placeables.Token.Implementation | null,
+  messageMode?: MessageMode,
+  showRollDialog: boolean = true
+): Promise<ChatContextData | undefined> {
+  const showDialogSetting = game.settings!.get(GURPS.SYSTEM_NAME, Settings.SETTING_SHOW_CONFIRMATION_ROLL_DIALOG)
+
+  const action: DamageAction = {
+    type: 'damage',
+    formula: damageRoll.toString(),
+    damagetype: damageRoll.type.abbreviation,
+    targetedTokens: target && target.id ? [target.id] : [],
+    sourceId: token?.id ?? undefined,
+    blindroll: false,
+    accumulate: false,
+    orig: damageRoll.toString(),
+  }
+
+  if (showDialogSetting && showRollDialog) {
+    if (!messageMode) messageMode = MessageMode.Public
+
+    const response = await RollConfirmationDialog.wait({
+      type: 'damage',
+      messages: [],
+      action,
+      actor: token?.actor,
+      token,
+      displayFormula: damageRoll.toString(),
+      messageMode,
+    })
+
+    if (!response) {
+      GURPS.ModifierBucket.clearTaggedModifiers()
+      GURPS.stopActions = true
+
+      return undefined
+    }
+  }
+
+  return await createDamageChatMessage(
+    token?.actor ?? null,
+    action.formula,
+    action.damagetype,
+    null,
+    null,
+    action.targetedTokens ?? [],
+    action.extdamagetype ?? null,
+    action.hitlocation ?? null,
+    action.blindroll ?? false
+  )
 }

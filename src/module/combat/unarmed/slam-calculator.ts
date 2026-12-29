@@ -1,10 +1,11 @@
+import { GurpsDie } from '@module/modifier-bucket/bucket-app.js'
 import { DamageRoll } from '@rules/combat/damage/damage-roll.js'
 import { Unarmed } from '@rules/combat/unarmed/slams.js'
 import { Dice, MINUS } from '@rules/dice.js'
 
 export interface SlamCalculatorData {
-  attackerToken: foundry.canvas.placeables.Token
-  targetToken?: foundry.canvas.placeables.Token
+  attackerToken: foundry.canvas.placeables.Token.Implementation
+  targetToken?: foundry.canvas.placeables.Token.Implementation
   isRealTarget: boolean
 
   attackerName: string
@@ -24,7 +25,7 @@ export interface SlamCalculatorData {
 }
 
 type DamageRollResult = {
-  roll: Roll
+  roll: Roll.Implementation | undefined
   result: number
   isMinimum: boolean
 }
@@ -50,7 +51,7 @@ export async function calculateSlam(data: SlamCalculatorData) {
 
   // Roll the damage dice for both attacker and target.
   const attackResult = await rollSlamDamage(slamResult.attackerDamage, data.attackerToken, data.targetToken)
-  const targetResult = await rollSlamDamage(slamResult.targetDamage, data.attackerToken, data.targetToken)
+  const targetResult = await rollSlamDamage(slamResult.targetDamage, data.targetToken, data.attackerToken)
 
   // Determine the Slam effect based on the rolled damage.
   const slamEffect = Unarmed.determineSlamEffect(attackResult.result, targetResult.result)
@@ -96,22 +97,28 @@ export async function calculateSlam(data: SlamCalculatorData) {
     }
   )
 
-  await ChatMessage.create({ content, rolls: [attackResult.roll, targetResult.roll] })
+  await ChatMessage.create({ content })
 }
 
-async function rollSlamDamage(damage: DamageRoll, _attacker: Token, _target?: Token): Promise<DamageRollResult> {
-  const roll = Roll.create(damage.dice.formula())
+async function rollSlamDamage(
+  damage: DamageRoll,
+  attacker?: foundry.canvas.placeables.Token.Implementation,
+  target?: foundry.canvas.placeables.Token.Implementation
+): Promise<DamageRollResult> {
+  const chatContextData = await GURPS.modules.Damage.rollDamageV2(
+    attacker ?? null,
+    damage,
+    target ?? null,
+    undefined,
+    false
+  )
 
-  if (_attacker) {
-    await roll.evaluate()
-    const result = roll.total ?? 0
-    const isMinimum = result < 1 && damage.dice.minimum
+  const rollData = chatContextData?.draggableData.shift()
 
-    return { roll, result: isMinimum ? 1 : result, isMinimum }
-  } else {
-    // Create damage OTF and roll it using the GURPS OTF system.
-
-    return { roll, result: roll.total ?? 0, isMinimum: false }
+  return {
+    roll: rollData!.roll,
+    result: rollData!.damage,
+    isMinimum: rollData!.damage > (rollData!.roll.total ?? 0),
   }
 }
 
@@ -149,6 +156,8 @@ function getParticipantChatData(
   slamResult: DamageRoll,
   result: DamageRollResult
 ) {
+  const dice: GurpsDie = result.roll!.terms[0] as GurpsDie
+
   return {
     name: data.name,
     hp: data.hp,
@@ -157,9 +166,9 @@ function getParticipantChatData(
     shieldDB: data.shieldDB ? displayAsNumber(data.shieldDB) : '',
     dice: slamResult.dice.toString(),
     modifier: formatModifierString(slamResult.dice.modifier),
-    diceResults: result.roll.dice.flatMap(die => die.results).map(it => it.result),
+    diceResults: dice.results.flatMap(die => die.result),
     result: result.result,
-    rolled: result.roll.total ?? 0,
+    rolled: result.roll!.total ?? 0,
     isMinimum: result.isMinimum,
   }
 }

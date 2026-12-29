@@ -20,6 +20,10 @@ export class DamageRoll {
   get modifier(): number {
     return this.dice.modifier
   }
+
+  toString(): string {
+    return `${this.dice.toString()} ${this.type.abbreviation}`
+  }
 }
 
 interface DamageRollType {

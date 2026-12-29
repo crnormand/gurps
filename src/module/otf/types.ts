@@ -171,11 +171,13 @@ export type DamageAction = {
   type: typeof OtfActionType.damage
   damagetype: string
   extdamagetype?: string
+  targetedTokens?: string[]
 } & RollBaseAction
 
 export type DerivedRollAction = {
   type: typeof OtfActionType.derivedRoll
   derivedformula: string
+  targetedTokens?: string[]
 } & RollBaseAction
 
 export type DerivedDamageAction = {
@@ -183,6 +185,7 @@ export type DerivedDamageAction = {
   derivedformula: string
   damagetype: string
   extdamagetype?: string
+  targetedTokens?: string[]
 } & RollBaseAction
 
 export type OtfAction =

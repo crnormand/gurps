@@ -28,8 +28,8 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
 
   /** Open a calculator for the given attacker and (optional) target. */
   static process(
-    attacker: foundry.canvas.placeables.Token,
-    target?: foundry.canvas.placeables.Token | undefined
+    attacker: foundry.canvas.placeables.Token.Implementation,
+    target?: foundry.canvas.placeables.Token.Implementation | undefined
   ): SlamCalculatorApp {
     const calc = new SlamCalculatorApp(attacker, target)
 
@@ -39,8 +39,8 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
   }
 
   constructor(
-    attacker: foundry.canvas.placeables.Token,
-    target: foundry.canvas.placeables.Token | undefined,
+    attacker: foundry.canvas.placeables.Token.Implementation,
+    target: foundry.canvas.placeables.Token.Implementation | undefined,
     options: DeepPartial<foundry.applications.api.ApplicationV2.Configuration> = {}
   ) {
     super(options)
@@ -48,14 +48,14 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     this.data.useDFRPGRules = true
 
     this.data.attackerToken = attacker
-    this.data.attackerName = attacker.actor!.name
+    this.data.attackerName = attacker.name
     this.data.attackerHp = attacker.actor!.system.HP?.max ?? 10
     this.data.attackerThr = (attacker.actor!.system.thrust as string) ?? '1d-5'
     this.data.attackerSpeed = parseInt(String(attacker.actor!.system.basicmove?.value)) ?? 5
     this.data.shieldDB = 0
 
     this.data.targetToken = target
-    this.data.targetName = target ? target.actor!.name : 'Unknown'
+    this.data.targetName = target ? target.name : 'Unknown'
     this.data.targetHp = target ? (target.actor!.system.HP!.max ?? 10) : 10
     this.data.targetThr = target ? (target.actor!.system.thrust as string) : '1d-5'
     this.data.targetSpeed = 0
