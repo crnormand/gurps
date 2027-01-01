@@ -534,7 +534,7 @@ class FpHpChatProcessor extends ChatProcessor {
           if (!owner.isGM && owner.active && !any) {
             remote = true
             any = owner
-            remotes.push([{ owner: owner.id, tokenid: tid }])
+            remotes.push({ owner: owner.id, tokenid: tid })
           }
         })
         if (!remote) locals.push([{ owner: '', tokenid: tid }])
