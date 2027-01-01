@@ -1,6 +1,7 @@
 @use 'mixins' as *;
 
-.ms-tracker-editor {
+.ms-tracker-editor,
+.ms-slam-calculator {
   .ms-header {
     display: flex;
     flex-direction: row;
@@ -169,6 +170,54 @@
       flex: 1;
       text-transform: uppercase;
       height: calc(1.25 * var(--input-height));
+    }
+  }
+}
+
+.ms-slam-calculator {
+  .window-content {
+    background: var(--ms-bg);
+  }
+
+  .ms-header {
+    flex-direction: column;
+    align-items: center;
+    padding: var(--ms-gap);
+
+    h2 {
+      margin: 0;
+      font-family: var(--ms-font-family);
+      font-size: var(--ms-font-xl);
+      font-weight: var(--ms-weight-semibold);
+      text-transform: uppercase;
+
+      .muted {
+        color: var(--ms-text-muted);
+        font-variant-caps: all-small-caps;
+      }
+    }
+
+    label {
+      text-transform: none;
+    }
+  }
+
+  .ms-content .ms-field {
+    label:not(.ms-checkbox) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ms-space-1);
+    }
+
+    .ms-checkbox {
+      display: flex;
+      align-items: center;
+      gap: var(--ms-space-2);
+    }
+
+    input[type='number'][readonly] {
+      background: transparent;
+      box-shadow: none;
     }
   }
 }

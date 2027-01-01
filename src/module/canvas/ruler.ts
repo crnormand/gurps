@@ -39,7 +39,7 @@ class GurpsRuler extends foundry.canvas.interaction.Ruler {
     const strategy = Combat.getRangeStrategy('Standard')
 
     if (strategy === 'Standard') {
-      return GURPS.SSRT.getModifier(yards)
+      return GURPS.SSRT.linearMeasurementToSpeedRange(yards)
     } else {
       for (const range of GURPS.rangeObject.ranges) {
         if (typeof range.max === 'string')

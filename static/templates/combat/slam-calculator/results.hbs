@@ -1,0 +1,46 @@
+<div class='roll-message gga-chat-message-v2'>
+  <div class='prefix'>{{attackerName}}
+    <span class='muted'>{{localize 'GURPS.slams'}}
+      <i class='subtle fa-solid fa-align-right'></i><i class='fa-solid fa-person-running'></i>
+    </span>
+    {{targetName}}
+  </div>
+  {{#each participants}}
+    <details>
+      <summary>{{name}}:
+        {{#if (gt result 1)}}
+          {{{localize 'GURPS.pointsDamage' damage=result}}}
+        {{else}}
+          {{{localize 'GURPS.pointDamage' damage=result}}}
+        {{/if}}
+      </summary>
+      <div class='gga-group'>
+        <div class='content-inner'>
+          {{#if ../useDFRPGRules}}
+            <div><strong>{{localize 'GURPS.thrust'}}:</strong> {{thrust}}</div>
+            <div>&minus;2 {{localize 'GURPS.slamDamageModifier'}}</div>
+            {{moveModifier}} {{localize 'GURPS.slamRelativeVelocity'}} ({{../relativeSpeed}})
+          {{else}}
+            <div>{{localize 'GURPS.HP'}} {{hp}}
+            &times; {{../relativeSpeed}} {{localize 'GURPS.slamRelativeVelocity'}}
+            = {{baseDice}}
+            </div>
+          {{/if}}
+
+          {{#if shieldDB}}
+            <div>{{shieldDB}} {{localize 'GURPS.slamShieldDB'}}</div>
+          {{/if}}
+
+          <div><strong>{{localize 'GURPS.Dice'}}:</strong> {{dice}}</div>
+          <div>{{localize 'GURPS.rolled'}}:
+            [{{diceResults}}]{{modifier}} = {{rolled}}
+            {{#if isMinimum}} ({{localize 'GURPS.minimum'}} 0){{/if}}</div>
+        </div>
+      </div>
+    </details>
+  {{/each}}
+  <div class='roll-result'>{{effectText}}</div>
+  {{#if unselectFlag}}
+    <div class='unselect-flag'>{{localize 'GURPS.unselectTarget'}}</div>
+  {{/if}}
+</div>

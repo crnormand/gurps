@@ -1,0 +1,54 @@
+@use 'gcs/_variables' as vars;
+@use '_variables' as gga;
+
+body {
+  @include vars.css-variables;
+  @include gga.css-color-variables;
+  @include gga.css-spacing-variables;
+
+  &.theme-dark .application.gcs-app:not(.theme-light),
+  .application.gcs-app.theme-dark {
+    @include vars.css-variables-dark;
+    @include gga.css-color-variables-dark;
+  }
+}
+
+.gga-chat-message-v2 {
+  // Add your styles for the v2 chat message here
+  background-color: var(--gcs-color-surface-bg);
+  color: var(--gcs-color-surface-fg);
+  border: 1px solid var(--gcs-color-input-border);
+  border-radius: 0.5rem;
+  padding: 0.25rem;
+
+  .prefix {
+    font-weight: bold;
+    border-bottom: 1px solid var(--gga-color-dark-grey);
+  }
+
+  .muted {
+    text-transform: uppercase;
+    letter-spacing: -0.1em;
+    color: var(--gga-color-med-red);
+  }
+
+  details {
+    margin-bottom: 0.25rem;
+
+    .content-inner {
+      background: var(--gga-color-light-grey);
+      padding: 0.25rem;
+      padding-left: 0.5rem;
+      border: none;
+      border-radius: 0.5em;
+      box-shadow: inset 0 2px 0.5rem 0.25px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  .unselect-flag {
+    margin-left: 0.5rem;
+    margin-top: 0.25rem;
+    font-size: 60%;
+    text-transform: uppercase;
+  }
+}

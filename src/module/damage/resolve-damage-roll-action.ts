@@ -72,7 +72,8 @@ export async function resolveDamageRollAction(
       break
     case 'multiple': {
       const rolls = choice.rolls || 1
-      const targets = Array.from({ length: rolls }, (_, i) => (i + 1).toString())
+
+      const targets = Array.from({ length: rolls }, (_, i) => ({ name: (i + 1).toString(), id: (i + 1).toString() }))
 
       if (isOtf) GurpsWiring.handleGurpslink(event as unknown as JQuery.MouseEventBase, actor, undefined, { targets })
       else await GURPS.modules.Otf.executeOTF(otf, false, event, actor)

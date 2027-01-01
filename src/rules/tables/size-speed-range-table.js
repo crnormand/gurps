@@ -9,14 +9,20 @@ export class SizeAndSpeedRangeTable {
     this._table = new RepeatingSequenceConverter([2, 3, 5, 7, 10, 15])
   }
 
-  // pass in distance in yards, get back modifier
-  getModifier(yards) {
-    return -this._table.valueToIndex(yards)
+  // pass in Linear Measurement in yards, get back Speed/Range
+  linearMeasurementToSpeedRange(linearMeasurement) {
+    return -this._table.valueToIndex(linearMeasurement)
   }
 
-  // pass in modifier, get distance in yards
-  getDistance(modifier) {
-    return this._table.indexToValue(modifier)
+  // pass in Speed/Range, get distance in yards
+  speedRangeToLinearMeasurement(speedRange) {
+    return this._table.indexToValue(speedRange)
+  }
+
+  linearMeasurementToSize(linearMeasurement) {
+    if (linearMeasurement >= 2) return this._table.valueToIndex(linearMeasurement)
+
+    return 0
   }
 
   // pass in distance in yards, get back the furthest distance that has the same modifier
@@ -98,3 +104,5 @@ export default class RepeatingSequenceConverter {
     return array[array.length - 1]
   }
 }
+
+export const sizeSpeedRangeTable = new SizeAndSpeedRangeTable()

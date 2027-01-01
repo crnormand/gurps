@@ -2,3 +2,4 @@ dist/
 node_modules/
 *.hbs
 src/lib/
+src/rules/parser/dice-parser.js

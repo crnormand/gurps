@@ -1,0 +1,26 @@
+<div class='ms-content'>
+  <section class='ms-section'>
+    <h3>{{attackerName}}</h3>
+    <div class='ms-field'>
+      {{#if useDFRPGRules}}
+        <label for='attacker-thr'>{{localize 'GURPS.thrust'}}
+          <input id='attacker-thr' name='attacker-thr' type='text' value='{{attackerThr}}' />
+        </label>
+      {{else}}
+        <label for='attacker-hp'>{{localize 'GURPS.HP'}}
+          <input id='attacker-hp' name='attacker-hp' type='number' value='{{attackerHp}}' />
+        </label>
+      {{/if}}
+    </div>
+    <div class='ms-field'>
+      <label for='attacker-speed'>{{localize 'GURPS.slamVelocity'}}
+        <input id='attacker-speed' name='attacker-speed' type='number' value='{{attackerSpeed}}' />
+      </label>
+    </div>
+    <div class='ms-field'>
+      <label for='db'>{{localize 'GURPS.slamShieldDB'}}
+        <input id='db' name='db' type='number' value='{{shieldDB}}' />
+      </label>
+    </div>
+  </section>
+</div>

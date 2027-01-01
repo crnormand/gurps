@@ -4,7 +4,14 @@ import { Damage } from '@module/damage/index.js'
 import { GurpsItemV2 } from '@module/item/gurps-item.js'
 import { ItemType } from '@module/item/types.js'
 import { parseForRollOrDamage } from '@module/otf/parselink.js'
-import { OtfAction, OtfActionType, SkillSpellRollAction, CalcOnlyAction, AttackAction } from '@module/otf/types.js'
+import {
+  OtfAction,
+  OtfActionType,
+  SkillSpellRollAction,
+  CalcOnlyAction,
+  AttackAction,
+  UserTarget,
+} from '@module/otf/types.js'
 import { GetNumberInput } from '@module/ui/get-number-input.js'
 import * as Settings from '@module/util/miscellaneous-settings.js'
 import { getTokenForActor } from '@module/util/token.js'
@@ -26,7 +33,7 @@ export interface actionFuncParams {
   action: OtfAction | (OtfAction & CalcOnlyAction)
   actor: Actor.Implementation | null
   event: ActionFuncContext | null //toDo: this can have several custom attributes. Change to an custom interface
-  targets?: string[]
+  targets?: UserTarget[]
   originalOtf?: string
   calcOnly?: boolean
 }

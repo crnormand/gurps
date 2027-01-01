@@ -5,6 +5,7 @@
       <i class='subtle fa-solid fa-align-right'></i><i class='fa-solid fa-person-running'></i></i>
     {{target}}.
   </div>
+
   <div>
     <ul class='modifier-list'>
       {{#if isAoAStrong}}
@@ -15,20 +16,21 @@
       {{/if}}
     </ul>
   </div>
+
   <div class='roll-result'>{{result}}</div>
   <div>
     <div class='gga-group collapsible-content'>
       <div class='grid gurps-3col results-table content-inner'>
         {{#if useDFRPGRules}}
           <div>{{attacker}}</div>
-          <div>{{attackerDice.dice}}d{{#if attackerDice.adds}}{{{displayNumber attackerDice.adds}}}{{/if}}</div>
+          <div>{{attackerDice.dice}}</div>
           <div>{{localize 'GURPS.Dice'}}</div>
           <div></div>
           <div>{{attackerResult}}</div>
           <div>= {{attackerExplain}}</div>
 
           <div>{{target}}</div>
-          <div>{{targetDice.dice}}d{{#if targetDice.adds}}{{{displayNumber targetDice.adds}}}{{/if}}</div>
+          <div>{{targetDice.dice}}</div>
           <div>{{localize 'GURPS.Dice'}}</div>
           <div></div>
           <div>{{targetResult}}</div>
@@ -45,7 +47,7 @@
           </div>
 
           <div></div>
-          <div>{{attackerDice.dice}}d{{#if attackerDice.adds}}{{{displayNumber attackerDice.adds}}}{{/if}}</div>
+          <div>{{attackerDice.dice}}</div>
           <div>{{localize 'GURPS.Dice'}}</div>
 
           <div></div>
@@ -63,7 +65,7 @@
           </div>
 
           <div></div>
-          <div>{{targetDice.dice}}d{{#if targetDice.adds}}{{{displayNumber targetDice.adds}}}{{/if}}</div>
+          <div>{{targetDice.dice}}</div>
           <div>{{localize 'GURPS.Dice'}}</div>
 
           <div></div>

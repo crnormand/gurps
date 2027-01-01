@@ -5,3 +5,6 @@
 - Unit tests can be run via `npm run tdd` or `npm run test`. I would prefer you install the Node TDD extension and configure it to run on every file save. Never push code to the dev branch if any unit test is failing, or they can't run for any reasson.
 - All changes should be submitted as a PR and reviewed by either Chris (Nose) or Jeff (Nick Coffin, PI).
 - Use the wiki for development discussions, especially about refactoring or new features. https://github.com/crnormand/gurps/wiki/Development-Discussion
+
+The dice parser is generated from `src/rules/parser/dice-parser.peggy`. After changing the grammar, run
+`npm run generate:dice-parser` and commit the generated `src/rules/parser/dice-parser.js` with it.

@@ -1,7 +1,7 @@
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -19,6 +19,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     setupFiles: ['./test/vitest.setup.ts'],
+    exclude: [...configDefaults.exclude, 'dist/**'],
     coverage: {
       reportsDirectory: './coverage',
       reporter: ['text', 'html', 'json', 'lcov'],

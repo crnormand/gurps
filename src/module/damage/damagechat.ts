@@ -4,10 +4,11 @@ import { ActionFuncContext } from '@module/otf/actionFuncs.js'
 import { applyModifierDescription } from '@module/otf/description-utilities.js'
 import { calculateMessageMode } from '@module/otf/dieroll.js'
 import { FoundryUtils } from '@module/util/foundry-utils.js'
-import { d6ify, generateUniqueId, isNiceDiceEnabled, makeElementDraggable } from '@util/utilities.js'
+import { d6ify, generateUniqueId, makeElementDraggable } from '@util/utilities.js'
 
 import { DragDropType } from '../drag-drop-types.js'
 
+// TODO Normalize using DamageRoll everywhere...?
 //parsed dice data from a damage roll formula, such as 3d-1x5(2) or 1d-2+3
 type DiceData = {
   formula: string
@@ -38,13 +39,13 @@ export type DamageRollData = {
   explainLineTwo: string | null
   isB378: boolean
   roll: GurpsRoll
-  target: string
+  target: { name: string; id: string } | null
   hitlocation: string | null
   loaded: boolean
 }
 
 // context Data for the damage chat message. This is used to render the damage chat message template.
-type ChatContextData = {
+export type ChatContextData = {
   draggableData: DamageRollData[]
   rolled: boolean
   dice: string
@@ -76,33 +77,110 @@ type MessageData = {
   }
 }
 
+type AttackRollData = {
+  repeats: {
+    name: string
+    id: string
+  }[]
+  dice: DiceData
+  modifiedDice: DiceData
+  targetmods: Modifier[]
+}
+
 export async function createDamageChatMessage(
   actor: Actor.Implementation | null,
   actionFormula: string,
   damagetype: string,
   event: ActionFuncContext | null,
   overrideText: string | null,
-  targets: string[],
+  targets: { name: string; id: string }[],
   extdamagetype: string | null,
   hitlocation: string | null,
   isBlindRoll: boolean
-) {
-  const chatContextData = await prepareChatData(
-    actor,
+): Promise<ChatContextData | undefined> {
+  const data = getAttackRollData(
     actionFormula,
-    damagetype,
-    event,
-    overrideText,
     targets,
+    damagetype,
+    overrideText,
     extdamagetype,
-    hitlocation
+    event?.data?.repeat ?? 1
   )
 
-  if (!chatContextData) {
+  if (!data) {
     return
   }
 
+  // Find any modifier descriptors (such as *Costs 1FP)
+  const descriptions = data.targetmods.filter(it => !!it.desc).map(it => it.desc)
+
+  const draggableData = await executeRolls(
+    actor,
+    data.repeats,
+    data.modifiedDice,
+    data.targetmods,
+    hitlocation,
+    descriptions
+  )
+
+  const chatContextData = makeChatContextData(data.dice, data.modifiedDice, data.targetmods, draggableData)
+
   await _createChatMessage(actor, chatContextData, isBlindRoll, event)
+
+  return chatContextData
+}
+
+function getAttackRollData(
+  actionFormula: string,
+  targets: { name: string; id: string }[] | null,
+  damagetype: string,
+  overrideText: string | null,
+  extdamagetype: string | null,
+  numberOfRepeats: number
+): AttackRollData | undefined {
+  const diceFormula = applyDicePlusAddsToDamage(actionFormula, true)
+  const dice = getDiceData(diceFormula, damagetype, [], overrideText, extdamagetype)
+
+  if (dice == null) return
+
+  const modifedDiceFormula = addBucketToDamage(actionFormula, true)
+  const targetmods = GURPS.ModifierBucket.applyMods() ?? []
+  const modifiedDice = getDiceData(modifedDiceFormula, damagetype, [], null, extdamagetype)
+
+  if (modifiedDice == null) return
+
+  // When rolling multiple damage rolls -- either for multiple targets or repeated rolls, we need to create a draggable
+  // entry for each one.
+  const repeats =
+    (targets?.length ?? 0) > 0
+      ? (targets ?? [{ name: game.i18n!.localize('GURPS.unknownTarget'), id: '' }])
+      : numberOfRepeats > 1
+        ? Array.from(Array(numberOfRepeats), (_, i) => ({ name: `${i + 1}`, id: `${i + 1}` }))
+        : [{ name: '', id: '' }]
+
+  return { repeats, dice, modifiedDice, targetmods }
+}
+
+async function executeRolls(
+  actor: Actor.Implementation | null,
+  repeats: { name: string; id: string }[],
+  modifiedDice: any,
+  targetmods: Modifier[],
+  hitlocation: string | null,
+  descriptions: string[]
+) {
+  const draggableData = []
+
+  for (const tokenName of repeats) {
+    draggableData.push(await executeDamageRoll(actor, modifiedDice, tokenName, targetmods, hitlocation))
+
+    //apply costs to actor
+    for (const it of descriptions) {
+      await applyModifierDescription(actor, it)
+    }
+  }
+
+  return draggableData
 }
 
 async function _createChatMessage(
@@ -137,93 +215,11 @@ async function _createChatMessage(
     },
   }
 
-  if (isNiceDiceEnabled()) {
-    show3DDice(chatContextData.draggableData)
-  } else {
-    messageData.sound = CONFIG.sounds.dice
-  }
-
   ChatMessage.applyMode(messageData, messageMode.value)
 
   const options = { messageMode: messageMode.value }
 
-  ChatMessage.create(messageData, options)
-}
-
-function show3DDice(rollData: DamageRollData[]) {
-  const rolls = rollData.map(data => data.roll)
-  const throws = []
-  const dice: { result: any; resultLabel: any; type: string; vectors: never[]; options: object }[] = []
-
-  rolls.shift() // The first roll will be handled by DSN's chat handler... the rest we will manually roll
-  rolls.forEach(roll => {
-    roll.dice.forEach(die => {
-      const type = 'd' + die.faces
-
-      die.results.forEach(result =>
-        dice.push({
-          result: result.result,
-          resultLabel: result.result,
-          type: type,
-          vectors: [],
-          options: {},
-        })
-      )
-    })
-  })
-  throws.push({ dice: dice })
-
-  if (dice.length > 0) {
-    // The user made a "multi-damage" roll... let them see the dice!
-    // @ts-expect-error - dice3d is added by Dice So Nice module and not in core types
-    game.dice3d.show({ throws: throws })
-  }
-}
-
-export async function prepareChatData(
-  actor: Actor.Implementation | null,
-  diceText: string,
-  damageType: string,
-  event: ActionFuncContext | null,
-  overrideDiceText: string | null,
-  tokenNames: string[] | undefined,
-  extdamagetype: string | null = null,
-  hitlocation: string | null = null
-): Promise<ChatContextData | null> {
-  const draggableData = []
-  const diceFormula = applyDicePlusAddsToDamage(diceText, true)
-  const dice = getDiceData(diceFormula, damageType, [], overrideDiceText, extdamagetype)
-
-  if (dice == null) return null
-
-  const modifedDiceFormula = addBucketToDamage(diceText, true)
-  const targetmods = GURPS.ModifierBucket.applyMods()
-  const modifiedDice = getDiceData(modifedDiceFormula, damageType, [], null, extdamagetype)
-
-  if (modifiedDice == null) return null
-
-  const repeats =
-    (tokenNames?.length ?? 0) > 0
-      ? (tokenNames ?? [''])
-      : event?.data?.repeat > 1
-        ? Array.from(Array(event?.data.repeat), (_, i) => `${i}`)
-        : ['']
-
-  // Resolve any modifier descriptors (such as *Costs 1FP)
-  const descriptions = targetmods.filter(it => !!it.desc).map(it => it.desc)
-
-  for (const tokenName of repeats) {
-    draggableData.push(await executeDamageRoll(actor, modifiedDice, tokenName, [], hitlocation))
-
-    //apply costs to actor
-    for (const it of descriptions) {
-      await applyModifierDescription(actor, it)
-    }
-  }
-
-  const chatContextData = makeChatContextData(dice, modifiedDice, targetmods, draggableData)
-
-  return chatContextData
+  await ChatMessage.create(messageData, options)
 }
 
 function makeChatContextData(
@@ -232,7 +228,14 @@ function makeChatContextData(
   targetmods: Modifier[],
   draggableData: DamageRollData[]
 ): ChatContextData {
-  const userTarget = game.user?.targets.values().next().value
+  const firstTargetData = draggableData[0]?.target
+  let firstTarget: Token | undefined = undefined
+
+  if (firstTargetData) {
+    firstTarget = canvas?.tokens?.get(firstTargetData.id ?? '')
+  }
+
+  const userTarget = firstTarget ?? game.user?.targets.values().next().value
 
   let damageType = diceData.damageType === 'dmg' ? '' : diceData.damageType
 
@@ -295,7 +298,7 @@ export function getDiceData(
 
   if (damageType === '' || damageType === null) damageType = 'dmg'
 
-  const min = damageType !== 'cr' || parsed.hasMinDamage ? 1 : 0
+  const min = damageType !== 'cr' ? 1 : 0
 
   const modifier = targetmods.reduce((sum, mod) => sum + mod.modint, 0)
 
@@ -322,7 +325,7 @@ export function getDiceData(
 export async function executeDamageRoll(
   actor: Actor.Implementation | null,
   diceData: DiceData,
-  tokenName: string,
+  tokenName: { name: string; id: string },
   targetmods: Modifier[],
   hitlocation: string | null
 ): Promise<DamageRollData> {
@@ -330,13 +333,13 @@ export async function executeDamageRoll(
 
   await roll.evaluate()
 
-  return createDamageRollData(actor, diceData, tokenName, targetmods, hitlocation, roll)
+  return createDamageRollData(actor, diceData, tokenName, [], hitlocation, roll)
 }
 
 export function createDamageRollData(
   actor: Actor.Implementation | null,
   diceData: DiceData,
-  tokenName: string,
+  tokenName: { name: string; id: string },
   targetmods: Modifier[],
   hitlocation: string | null,
   roll: GurpsRoll
@@ -347,7 +350,9 @@ export function createDamageRollData(
 
   const loaded = roll.isLoaded
 
-  const b378 = rolledTotal < diceData.min && diceData.damageType !== 'cr'
+  // B378: A negative modifier can’t reduce damage below 0 if the attack does crushing damage, or below 1 if it does
+  // any other type of damage.
+  const b378 = rolledTotal < diceData.min
   const rollTotal = rolledTotal < diceData.min ? diceData.min : rolledTotal
 
   const damage = rollTotal * diceData.multiplier

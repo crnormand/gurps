@@ -449,7 +449,7 @@ declare global {
     /* ---------------------------------------- */
 
     SSRT: {
-      getModifier(yards: number): number
+      linearMeasurementToSpeedRange(yards: number): number
     }
 
     /* ---------------------------------------- */
@@ -516,7 +516,7 @@ declare global {
       priv?: boolean,
       event?: ActionFuncContext | null,
       actor: Actor.Implementation | null,
-      targets?: string[]
+      targets?: { name: string; id: string }[]
     ): Promise<boolean>
   }
 }

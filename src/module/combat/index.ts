@@ -30,6 +30,7 @@ import {
   registerCombatSettings,
   useSizeModifierDifferenceInMelee,
 } from './settings.js'
+import { Unarmed } from './unarmed/index.js'
 
 export interface GurpsCombatModule extends GurpsModule {
   enabledOptions: typeof enabledCombatOptions
@@ -61,6 +62,8 @@ function init() {
 
     registerCombatSettings()
     registerCombatSettingsMenu()
+
+    Unarmed.init()
   })
 
   Hooks.once('ready', migrateCombatSettings)
