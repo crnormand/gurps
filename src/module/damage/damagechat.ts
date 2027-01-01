@@ -145,7 +145,7 @@ function getAttackRollData(
 
   const modifedDiceFormula = addBucketToDamage(actionFormula, true)
   const targetmods = GURPS.ModifierBucket.applyMods() ?? []
-  const modifiedDice = getDiceData(modifedDiceFormula, damagetype, targetmods, null, extdamagetype)
+  const modifiedDice = getDiceData(modifedDiceFormula, damagetype, [], null, extdamagetype)
 
   if (modifiedDice == null) return
 
@@ -333,7 +333,7 @@ export async function executeDamageRoll(
 
   await roll.evaluate()
 
-  return createDamageRollData(actor, diceData, tokenName, targetmods, hitlocation, roll)
+  return createDamageRollData(actor, diceData, tokenName, [], hitlocation, roll)
 }
 
 export function createDamageRollData(

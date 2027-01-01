@@ -21,8 +21,6 @@ interface SlamDataUpdated {
 // Declare SlamCalculatorContext as implementing both SlamCalculatorData and Application.RenderContext
 type SlamCalculatorContext = SlamCalculatorData & SlamDataUpdated & Application.RenderContext
 
-type FieldHandler = (input: HTMLInputElement) => { rerender: boolean } | void
-
 export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)<SlamCalculatorContext> {
   data = {} as SlamCalculatorData
 
@@ -176,59 +174,68 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
   /*  Input handling                              */
   /* -------------------------------------------- */
 
-  /**
-   * One handler per input id. Returning `{ rerender: true }` refreshes the window
-   * (e.g. so the relative speed display updates).
-   */
-  #fieldHandlers: Record<string, FieldHandler> = {
-    dfrpgrules: el => {
-      this.data.useDFRPGRules = el.checked
-
-      return { rerender: true } // V1 needed a setTimeout hack here; V2 re-renders cleanly.
-    },
-    db: el => {
-      this.data.shieldDB = parseInt(el.value)
-    },
-    'attacker-speed': el => {
-      this.data.attackerSpeed = parseInt(el.value)
-      this.data.relativeSpeed = this.relativeSpeed
-
-      return { rerender: true }
-    },
-    'target-speed': el => {
-      this.data.targetSpeed = parseInt(el.value)
-      this.data.relativeSpeed = this.relativeSpeed
-
-      return { rerender: true }
-    },
-    'attacker-hp': el => {
-      this.data.attackerHp = parseInt(el.value)
-    },
-    'target-hp': el => {
-      this.data.targetHp = parseInt(el.value)
-    },
-    'attacker-thr': el => {
-      this.data.attackerThr = Dice.valid(el.value) ? Dice.factory(el.value).toString() : Dice.factory('1d-5').toString()
-    },
-    'target-thr': el => {
-      this.data.targetThr = Dice.valid(el.value) ? Dice.factory(el.value).toString() : Dice.factory('1d-5').toString()
-    },
-  }
-
   protected override async _onRender(
     context: DeepPartial<SlamCalculatorContext>,
     options: Record<string, unknown>
   ): Promise<void> {
     await super._onRender(context, options)
 
-    this.element.addEventListener('change', event => {
+    this.element.querySelector<HTMLElement>('#attacker-thr')?.addEventListener('change', event => {
       const input = event.target
 
-      if (!(input instanceof HTMLInputElement)) return
+      if (input instanceof HTMLInputElement)
+        this.data.attackerThr = Dice.valid(input.value)
+          ? Dice.factory(input.value).toString()
+          : Dice.factory('1d-5').toString()
+    })
 
-      const result = this.#fieldHandlers[input.id]?.(input)
+    this.element.querySelector<HTMLElement>('#attacker-hp')?.addEventListener('change', event => {
+      const input = event.target
 
-      if (result?.rerender) void this.render()
+      if (input instanceof HTMLInputElement) this.data.attackerHp = parseInt(input.value)
+    })
+
+    this.element.querySelector<HTMLElement>('#attacker-speed')?.addEventListener('change', event => {
+      const input = event.target
+
+      if (input instanceof HTMLInputElement) {
+        this.data.attackerSpeed = parseInt(input.value)
+        this.data.relativeSpeed = this.relativeSpeed
+
+        this.render()
+      }
+    })
+
+    this.element.querySelector<HTMLElement>('#db')?.addEventListener('change', event => {
+      const input = event.target
+
+      if (input instanceof HTMLInputElement) this.data.shieldDB = parseInt(input.value)
+    })
+
+    this.element.querySelector<HTMLElement>('#target-thr')?.addEventListener('change', event => {
+      const input = event.target
+
+      if (input instanceof HTMLInputElement)
+        this.data.targetThr = Dice.valid(input.value)
+          ? Dice.factory(input.value).toString()
+          : Dice.factory('1d-5').toString()
+    })
+
+    this.element.querySelector<HTMLElement>('#target-hp')?.addEventListener('change', event => {
+      const input = event.target
+
+      if (input instanceof HTMLInputElement) this.data.targetHp = parseInt(input.value)
+    })
+
+    this.element.querySelector<HTMLElement>('#target-speed')?.addEventListener('change', event => {
+      const input = event.target
+
+      if (input instanceof HTMLInputElement) {
+        this.data.targetSpeed = parseInt(input.value)
+        this.data.relativeSpeed = this.relativeSpeed
+
+        this.render()
+      }
     })
   }
 
