@@ -10,7 +10,6 @@ interface SlamDataUpdated {
   attackerHpChanged: boolean
   attackerThrChanged: boolean
   attackerSpeedChanged: boolean
-  isAoAStrongChanged: boolean
   shieldDBChanged: boolean
   targetHpChanged: boolean
   targetThrChanged: boolean
@@ -148,6 +147,7 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
       ...base,
       useDFRPGRules: this.data.useDFRPGRules,
 
+      attackerToken: this.data.attackerToken,
       attackerName: this.data.attackerName,
       attackerHp: this.data.attackerHp,
       attackerHpChanged: this.attackerHpChanged,
@@ -158,6 +158,7 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
       shieldDB: this.data.shieldDB,
       shieldDBChanged: this.shieldDBChanged,
 
+      targetToken: this.data.targetToken,
       targetName: this.data.targetName,
       targetHp: this.data.targetHp ?? 0,
       targetHpChanged: this.targetHpChanged,
