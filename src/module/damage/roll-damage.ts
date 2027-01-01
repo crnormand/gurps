@@ -36,9 +36,7 @@ export async function rollDamage(
     })
 
     if (response) {
-      await _createChatMessage(actor, actionFormula, action, event, overrideText, targets)
-
-      return true
+      return await _createChatMessage(actor, actionFormula, action, event, overrideText, targets)
     } else {
       await GURPS.ModifierBucket.clearTaggedModifiers()
       GURPS.stopActions = true
@@ -46,9 +44,7 @@ export async function rollDamage(
       return false
     }
   } else {
-    await _createChatMessage(actor, actionFormula, action, event, overrideText, targets)
-
-    return true
+    return await _createChatMessage(actor, actionFormula, action, event, overrideText, targets)
   }
 }
 
