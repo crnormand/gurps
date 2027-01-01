@@ -1,13 +1,13 @@
 import { ActionFuncContext, actionFuncs } from './actionFuncs.js'
 import { findBestActionInChain, findBestActionInChainSync } from './best-action.js'
-import { CalcOnlyAction, OtfAction } from './types.js'
+import { CalcOnlyAction, OtfAction, UserTarget } from './types.js'
 
 export async function executeOTF(
   inputstring: string,
   priv: boolean = false,
   event: ActionFuncContext | null = null,
   actor: Actor.Implementation | null = null,
-  targets?: { name: string; id: string }[]
+  targets?: UserTarget[]
 ) {
   if (!inputstring) return false
   inputstring = inputstring.trim()
@@ -40,20 +40,20 @@ export function performAction(
   action: (OtfAction & CalcOnlyAction) | null,
   actor: Actor.Implementation | null,
   event?: ActionFuncContext | null,
-  targets?: { name: string; id: string }[]
+  targets?: UserTarget[]
 ): { target: number; thing?: string }
 export function performAction(
   action: OtfAction | null,
   actor?: Actor.Implementation | null,
   event?: ActionFuncContext | null,
-  targets?: { name: string; id: string }[]
+  targets?: UserTarget[]
 ): Promise<boolean> | boolean
 
 export function performAction(
   action: OtfAction | (OtfAction & CalcOnlyAction) | null,
   actor: Actor.Implementation | null = null,
   event: ActionFuncContext | null = null,
-  targets: { name: string; id: string }[] = []
+  targets: UserTarget[] = []
 ): Promise<boolean> | { target: number; thing?: string } | boolean {
   if (!action || !(action.type in actionFuncs)) return false
 
