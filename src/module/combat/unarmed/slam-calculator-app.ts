@@ -87,9 +87,10 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
   }
 
   static #onUseDFRPGRules(this: SlamCalculatorApp, event: PointerEvent, _target: HTMLElement): void {
-    const input = event.currentTarget as HTMLInputElement
+    const input = _target as HTMLInputElement
 
     this.data.useDFRPGRules = input.checked
+    this.render()
   }
 
   static override PARTS: Record<string, foundry.applications.api.HandlebarsApplicationMixin.HandlebarsTemplatePart> = {
