@@ -192,14 +192,14 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     this.element.querySelector<HTMLElement>('#attacker-hp')?.addEventListener('change', event => {
       const input = event.target
 
-      if (input instanceof HTMLInputElement) this.data.attackerHp = parseInt(input.value)
+      if (input instanceof HTMLInputElement) this.data.attackerHp = parseInputValue(input, 10)
     })
 
     this.element.querySelector<HTMLElement>('#attacker-speed')?.addEventListener('change', event => {
       const input = event.target
 
       if (input instanceof HTMLInputElement) {
-        this.data.attackerSpeed = parseInt(input.value)
+        this.data.attackerSpeed = parseInputValue(input, 5)
         this.data.relativeSpeed = this.relativeSpeed
 
         this.render()
@@ -209,7 +209,7 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     this.element.querySelector<HTMLElement>('#db')?.addEventListener('change', event => {
       const input = event.target
 
-      if (input instanceof HTMLInputElement) this.data.shieldDB = parseInt(input.value)
+      if (input instanceof HTMLInputElement) this.data.shieldDB = parseInputValue(input, 0)
     })
 
     this.element.querySelector<HTMLElement>('#target-thr')?.addEventListener('change', event => {
@@ -224,19 +224,25 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     this.element.querySelector<HTMLElement>('#target-hp')?.addEventListener('change', event => {
       const input = event.target
 
-      if (input instanceof HTMLInputElement) this.data.targetHp = parseInt(input.value)
+      if (input instanceof HTMLInputElement) this.data.targetHp = parseInputValue(input, 10)
     })
 
     this.element.querySelector<HTMLElement>('#target-speed')?.addEventListener('change', event => {
       const input = event.target
 
       if (input instanceof HTMLInputElement) {
-        this.data.targetSpeed = parseInt(input.value)
+        this.data.targetSpeed = parseInputValue(input, 0)
         this.data.relativeSpeed = this.relativeSpeed
 
         this.render()
       }
     })
+
+    function parseInputValue(input: HTMLInputElement, defaultValue = 0): number {
+      const value = parseInt(input.value, 10)
+
+      return Number.isNaN(value) ? defaultValue : value
+    }
   }
 
   /* -------------------------------------------- */

@@ -107,6 +107,11 @@ export function performAction(
   })()
 }
 
+type TokenOwnership = {
+  owner: string
+  tokenid: string
+}
+
 /**
  * @description Allow an On-the-Fly (OtF) command to be executed by a user.
  * This function prompts each user who is an owner of a token in the target list to confirm that the command should
@@ -122,11 +127,11 @@ export function allowOtfExec(options: {
   actorId: string
   command: string
   actorname: string
-  targets: { name: string; id: string }[]
+  targets: TokenOwnership[]
 }) {
-  options.targets.forEach(tuple => {
-    const tokenActor = game.canvas?.tokens?.get(tuple.id)?.actor
-    const tokenOwner = tuple.name ? game.users?.get(tuple.name) : game.user
+  options.targets.forEach(tokenOwnership => {
+    const tokenActor = game.canvas?.tokens?.get(tokenOwnership.tokenid)?.actor
+    const tokenOwner = tokenOwnership.owner ? game.users?.get(tokenOwnership.owner) : game.user
 
     if (tokenOwner?.isSelf && tokenActor?.isOwner) {
       setTimeout(async () => {

@@ -534,10 +534,10 @@ class FpHpChatProcessor extends ChatProcessor {
           if (!owner.isGM && owner.active && !any) {
             remote = true
             any = owner
-            remotes.push([owner.id, tid])
+            remotes.push([{ owner: owner.id, tokenid: tid }])
           }
         })
-        if (!remote) locals.push(['', tid])
+        if (!remote) locals.push([{ owner: '', tokenid: tid }])
         this.priv(`${game.i18n.format('GURPS.chatSentTo', { cmd: line, name: ta.name })}`)
       })
 

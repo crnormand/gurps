@@ -125,7 +125,7 @@ export async function createDamageChatMessage(
 
   const chatContextData = makeChatContextData(data.dice, data.modifiedDice, data.targetmods, draggableData)
 
-  _createChatMessage(actor, chatContextData, isBlindRoll, event)
+  await _createChatMessage(actor, chatContextData, isBlindRoll, event)
 
   return chatContextData
 }

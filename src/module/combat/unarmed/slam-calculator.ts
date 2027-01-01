@@ -132,6 +132,8 @@ async function rollSlamDamage(
     { name: target?.name ?? '', id: target?.id ?? '' },
   ])
 
+  if (!action.actionResultData) throw new Error('Failed to get Slam damage result data')
+
   const resultContext = action.actionResultData
 
   return {
