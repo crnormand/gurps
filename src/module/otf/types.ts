@@ -160,6 +160,7 @@ type RollBaseAction = {
   sourceId?: string
   mod?: string
   att?: MeleeAttackModel | RangedAttackModel
+  actionResultData?: DamageResultData
 } & BaseAction
 
 export type RollAction = {
@@ -167,17 +168,22 @@ export type RollAction = {
   displayformula: string
 } & RollBaseAction
 
+export type UserTarget = {
+  name: string
+  id: string
+}
+
 export type DamageAction = {
   type: typeof OtfActionType.damage
   damagetype: string
   extdamagetype?: string
-  targetedTokens?: string[]
+  targetedTokens?: UserTarget[]
 } & RollBaseAction
 
 export type DerivedRollAction = {
   type: typeof OtfActionType.derivedRoll
   derivedformula: string
-  targetedTokens?: string[]
+  targetedTokens?: UserTarget[]
 } & RollBaseAction
 
 export type DerivedDamageAction = {
@@ -185,7 +191,7 @@ export type DerivedDamageAction = {
   derivedformula: string
   damagetype: string
   extdamagetype?: string
-  targetedTokens?: string[]
+  targetedTokens?: UserTarget[]
 } & RollBaseAction
 
 export type OtfAction =
@@ -230,4 +236,10 @@ export type ParserResult = {
 export type ParseLinkResult = {
   text: string
   action?: OtfAction
+}
+
+export type DamageResultData = {
+  roll?: Roll
+  damage?: number
+  isB378?: boolean
 }

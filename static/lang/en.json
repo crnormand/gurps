@@ -2445,6 +2445,7 @@
     "transferAll": "Transfer All",
     "TransferTo": "Transfer to {name}",
     "twoHandLift": "Two-Hand Lift",
+    "unknownTarget": "Unknown",
     "unselectTarget": "Select target before clicking",
     "update": "Update",
     "usage": "Usage",

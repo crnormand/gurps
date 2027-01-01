@@ -6,7 +6,7 @@ export type ActionChain = {
   action: OtfAction | (OtfAction & CalcOnlyAction) | undefined
   actor: Actor.Implementation | null
   event: ActionFuncContext | null
-  targets: string[]
+  targets: { name: string; id: string }[]
   originalOtf: string
 }
 
@@ -82,7 +82,7 @@ export async function findBestActionInChain({
  * @param {OtfAction} params.action - The initial action to evaluate, which may be part of a chain of actions.
  * @param {Actor.Implementation} params.actor - The actor performing the action, used for calculating skill levels.
  * @param {ActionFuncContext} params.event - The event that triggered the action, used for context in calculations.
- * @param {string[]} params.targets - The targets of the action, used for context in calculations.
+ * @param {{ name: string; id: string }[]} params.targets - The targets of the action, used for context in calculations.
  * @param {string} params.originalOtf - The original OTF string that generated the action, used for context in
  *    calculations.
  * @returns {OtfAction|null} The best action in the chain based on calculated levels, or null if no viable

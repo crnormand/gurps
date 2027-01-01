@@ -1,4 +1,5 @@
 import { GurpsDie } from '@module/modifier-bucket/bucket-app.js'
+import { DamageAction } from '@module/otf/types.js'
 import { DamageRoll } from '@rules/combat/damage/damage-roll.js'
 import { Unarmed } from '@rules/combat/unarmed/slams.js'
 import { Dice, MINUS } from '@rules/dice.js'
@@ -112,21 +113,32 @@ async function rollSlamDamage(
   attacker?: foundry.canvas.placeables.Token.Implementation,
   target?: foundry.canvas.placeables.Token.Implementation
 ): Promise<DamageRollResult> {
-  const chatContextData = await GURPS.modules.Damage.rollDamageV2(
-    attacker ?? null,
-    damage,
-    target ?? null,
-    undefined,
-    false
-  )
+  // Construct a DamageAction and process the damage roll through the GURPS damage module.
+  const action: DamageAction = {
+    type: 'damage',
+    formula: damage.toString(),
+    damagetype: damage.type.abbreviation,
+    targetedTokens:
+      target && target.id
+        ? [{ name: target.name, id: target.id }]
+        : [{ name: game.i18n!.localize('GURPS.unknownTarget'), id: '' }],
+    sourceId: attacker?.actor?.id ?? undefined,
+    blindroll: false,
+    accumulate: false,
+    orig: damage.toString(),
+  }
 
-  const rollData = chatContextData?.draggableData[0]
+  await GURPS.modules.Otf.performAction(action, attacker?.actor, null, [
+    { name: target?.name ?? '', id: target?.id ?? '' },
+  ])
+
+  const resultContext = action.actionResultData
 
   return {
-    roll: rollData!.roll,
-    result: rollData!.damage,
-    isMinimum: rollData!.damage > (rollData!.roll.total ?? 0),
-  }
+    roll: resultContext?.roll,
+    result: resultContext?.damage,
+    isMinimum: resultContext?.isB378,
+  } as DamageRollResult
 }
 
 function determineSlamEffect(result: Unarmed.SlamResult, data: SlamCalculatorData): string {

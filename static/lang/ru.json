@@ -2444,6 +2444,7 @@
     "transferAll": "Перенести всё",
     "TransferTo": "Перенести в {name}",
     "twoHandLift": "Подъём двумя руками",
+    "unknownTarget": "Неизвестно",
     "unselectTarget": "Выберите цель перед нажатием",
     "update": "Обновить",
     "usage": "Режим",

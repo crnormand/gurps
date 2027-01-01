@@ -1,14 +1,12 @@
 import { ActionFuncContext } from '@module/otf/actionFuncs.js'
 import { calculateMessageMode } from '@module/otf/dieroll.js'
 import { RollConfirmationDialog } from '@module/otf/rollConfirmationDialog.js'
-import { DamageAction, DerivedDamageAction } from '@module/otf/types.js'
+import { DamageAction, DerivedDamageAction, UserTarget } from '@module/otf/types.js'
 import { FoundryUtils, MessageMode } from '@module/util/foundry-utils.js'
 import * as Settings from '@module/util/miscellaneous-settings.js'
-import { DamageRoll } from '@rules/combat/damage/damage-roll.js'
 
-import { ChatContextData, createDamageChatMessage } from './damagechat.js'
+import { createDamageChatMessage } from './damagechat.js'
 
-// TODO See if I can entirely retire this function and rely solely on rollDamageV2.
 export async function rollDamage(
   canRoll: any,
   token: Token | null,
@@ -17,7 +15,7 @@ export async function rollDamage(
   action: DamageAction | DerivedDamageAction,
   event: ActionFuncContext | null,
   overrideText: string | null,
-  targets: string[]
+  targets: UserTarget[]
 ): Promise<boolean> {
   if (!game.settings || !game.i18n || !game.users)
     throw new Error('GURPS | rollDamage: game settings or i18n or users not available.')
@@ -38,21 +36,7 @@ export async function rollDamage(
     })
 
     if (response) {
-      await createDamageChatMessage(
-        actor,
-        actionFormula,
-        action.damagetype,
-        event,
-        overrideText,
-        targets,
-        action.extdamagetype ?? null,
-        action.hitlocation ?? null,
-        action.blindroll ?? false
-      )
-
-      if (action.next) {
-        return await GURPS.modules.Otf.performAction(action.next, actor, event, targets)
-      }
+      await _createChatMessage(actor, actionFormula, action, event, overrideText, targets)
 
       return true
     } else {
@@ -62,76 +46,41 @@ export async function rollDamage(
       return false
     }
   } else {
-    await createDamageChatMessage(
-      actor,
-      actionFormula,
-      action.damagetype,
-      event,
-      overrideText,
-      targets,
-      action.extdamagetype ?? null,
-      action.hitlocation ?? null,
-      action.blindroll ?? false
-    )
-
-    if (action.next) {
-      return await GURPS.modules.Otf.performAction(action.next, actor, event, targets)
-    }
+    await _createChatMessage(actor, actionFormula, action, event, overrideText, targets)
 
     return true
   }
 }
 
-export async function rollDamageV2(
-  token: foundry.canvas.placeables.Token.Implementation | null,
-  damageRoll: DamageRoll,
-  target: foundry.canvas.placeables.Token.Implementation | null,
-  messageMode?: MessageMode,
-  showRollDialog: boolean = true
-): Promise<ChatContextData | undefined> {
-  const showDialogSetting = game.settings!.get(GURPS.SYSTEM_NAME, Settings.SETTING_SHOW_CONFIRMATION_ROLL_DIALOG)
-
-  const action: DamageAction = {
-    type: 'damage',
-    formula: damageRoll.toString(),
-    damagetype: damageRoll.type.abbreviation,
-    targetedTokens: target && target.id ? [target.id] : [],
-    sourceId: token?.id ?? undefined,
-    blindroll: messageMode?.isBlind ?? false,
-    accumulate: false,
-    orig: damageRoll.toString(),
-  }
-
-  if (showDialogSetting && showRollDialog) {
-    if (!messageMode) messageMode = MessageMode.Public
-
-    const response = await RollConfirmationDialog.wait({
-      type: 'damage',
-      messages: [],
-      action,
-      actor: token?.actor,
-      token,
-      displayFormula: damageRoll.toString(),
-      messageMode,
-    })
-
-    if (!response) {
-      GURPS.ModifierBucket.clearTaggedModifiers()
-      GURPS.stopActions = true
-
-      return undefined
-    }
-  }
-
-  return await createDamageChatMessage(
-    token?.actor ?? null,
-    action.formula,
+async function _createChatMessage(
+  actor: Actor.Implementation | null,
+  actionFormula: string,
+  action: DamageAction | DerivedDamageAction,
+  event: ActionFuncContext | null,
+  overrideText: string | null,
+  targets: UserTarget[]
+) {
+  const result = await createDamageChatMessage(
+    actor,
+    actionFormula,
     action.damagetype,
-    null,
-    null,
-    action.targetedTokens ?? [],
+    event,
+    overrideText,
+    targets,
     action.extdamagetype ?? null,
     action.hitlocation ?? null,
     action.blindroll ?? false
   )
+
+  action.actionResultData = {
+    roll: result?.draggableData?.[0]?.roll,
+    damage: result?.draggableData?.[0]?.damage,
+    isB378: result?.draggableData?.[0]?.isB378 ?? false,
+  }
+
+  if (action.next) {
+    return await GURPS.modules.Otf.performAction(action.next, actor, event, targets)
+  }
+
+  return true
 }

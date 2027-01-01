@@ -8,6 +8,7 @@ import { d6ify, generateUniqueId, makeElementDraggable } from '@util/utilities.j
 
 import { DragDropType } from '../drag-drop-types.js'
 
+// TODO Normalize using DamageRoll everywhere...?
 //parsed dice data from a damage roll formula, such as 3d-1x5(2) or 1d-2+3
 type DiceData = {
   formula: string
@@ -38,7 +39,7 @@ export type DamageRollData = {
   explainLineTwo: string | null
   isB378: boolean
   roll: GurpsRoll
-  target: string
+  target: { name: string; id: string } | null
   hitlocation: string | null
   loaded: boolean
 }
@@ -76,37 +77,110 @@ type MessageData = {
   }
 }
 
-// TODO Rewrite this in a much better way -- determine die roll, then result, then chat message...
-// TODO Also normalize using DamageRoll everywhere...
+type AttackRollData = {
+  repeats: {
+    name: string
+    id: string
+  }[]
+  dice: DiceData
+  modifiedDice: DiceData
+  targetmods: Modifier[]
+}
+
 export async function createDamageChatMessage(
   actor: Actor.Implementation | null,
   actionFormula: string,
   damagetype: string,
   event: ActionFuncContext | null,
   overrideText: string | null,
-  targets: string[],
+  targets: { name: string; id: string }[],
   extdamagetype: string | null,
   hitlocation: string | null,
   isBlindRoll: boolean
 ): Promise<ChatContextData | undefined> {
-  const chatContextData = await prepareChatData(
-    actor,
+  const data = getAttackRollData(
     actionFormula,
-    damagetype,
-    event,
-    overrideText,
     targets,
+    damagetype,
+    overrideText,
     extdamagetype,
-    hitlocation
+    event?.data?.repeat ?? 1
   )
 
-  if (!chatContextData) {
+  if (!data) {
     return
   }
 
-  await _createChatMessage(actor, chatContextData, isBlindRoll, event)
+  // Find any modifier descriptors (such as *Costs 1FP)
+  const descriptions = data.targetmods.filter(it => !!it.desc).map(it => it.desc)
+
+  const draggableData = await executeRolls(
+    actor,
+    data.repeats,
+    data.modifiedDice,
+    data.targetmods,
+    hitlocation,
+    descriptions
+  )
+
+  const chatContextData = makeChatContextData(data.dice, data.modifiedDice, data.targetmods, draggableData)
+
+  _createChatMessage(actor, chatContextData, isBlindRoll, event)
 
   return chatContextData
+}
+
+function getAttackRollData(
+  actionFormula: string,
+  targets: { name: string; id: string }[] | null,
+  damagetype: string,
+  overrideText: string | null,
+  extdamagetype: string | null,
+  numberOfRepeats: number
+): AttackRollData | undefined {
+  const diceFormula = applyDicePlusAddsToDamage(actionFormula, true)
+  const dice = getDiceData(diceFormula, damagetype, [], overrideText, extdamagetype)
+
+  if (dice == null) return
+
+  const modifedDiceFormula = addBucketToDamage(actionFormula, true)
+  const targetmods = GURPS.ModifierBucket.applyMods() ?? []
+  const modifiedDice = getDiceData(modifedDiceFormula, damagetype, targetmods, null, extdamagetype)
+
+  if (modifiedDice == null) return
+
+  // When rolling multiple damage rolls -- either for multiple targets or repeated rolls, we need to create a draggable
+  // entry for each one.
+  const repeats =
+    (targets?.length ?? 0) > 0
+      ? (targets ?? [{ name: game.i18n!.localize('GURPS.unknownTarget'), id: '' }])
+      : numberOfRepeats > 1
+        ? Array.from(Array(numberOfRepeats), (_, i) => ({ name: `${i + 1}`, id: `${i + 1}` }))
+        : [{ name: '', id: '' }]
+
+  return { repeats, dice, modifiedDice, targetmods }
+}
+
+async function executeRolls(
+  actor: Actor.Implementation | null,
+  repeats: { name: string; id: string }[],
+  modifiedDice: any,
+  targetmods: Modifier[],
+  hitlocation: string | null,
+  descriptions: string[]
+) {
+  const draggableData = []
+
+  for (const tokenName of repeats) {
+    draggableData.push(await executeDamageRoll(actor, modifiedDice, tokenName, targetmods, hitlocation))
+
+    //apply costs to actor
+    for (const it of descriptions) {
+      await applyModifierDescription(actor, it)
+    }
+  }
+
+  return draggableData
 }
 
 async function _createChatMessage(
@@ -148,69 +222,20 @@ async function _createChatMessage(
   await ChatMessage.create(messageData, options)
 }
 
-export async function prepareChatData(
-  actor: Actor.Implementation | null,
-  diceText: string,
-  damageType: string,
-  event: ActionFuncContext | null,
-  overrideDiceText: string | null,
-  tokenNames: string[] | undefined,
-  extdamagetype: string | null = null,
-  hitlocation: string | null = null
-): Promise<ChatContextData | null> {
-  const draggableData = []
-  const diceFormula = applyDicePlusAddsToDamage(diceText, true)
-  const dice = getDiceData(diceFormula, damageType, [], overrideDiceText, extdamagetype)
-
-  if (dice == null) return null
-
-  const modifedDiceFormula = addBucketToDamage(diceText, true)
-  const targetmods = GURPS.ModifierBucket.applyMods()
-  const modifiedDice = getDiceData(modifedDiceFormula, damageType, [], null, extdamagetype)
-
-  if (modifiedDice == null) return null
-
-  const repeats =
-    (tokenNames?.length ?? 0) > 0
-      ? (tokenNames ?? [''])
-      : event?.data?.repeat > 1
-        ? Array.from(Array(event?.data.repeat), (_, i) => `${i}`)
-        : ['']
-
-  // Resolve any modifier descriptors (such as *Costs 1FP)
-  const descriptions = targetmods.filter(it => !!it.desc).map(it => it.desc)
-
-  for (const tokenName of repeats) {
-    draggableData.push(await executeDamageRoll(actor, modifiedDice, tokenName, [], hitlocation))
-
-    //apply costs to actor
-    for (const it of descriptions) {
-      await applyModifierDescription(actor, it)
-    }
-  }
-
-  const chatContextData = makeChatContextData(dice, modifiedDice, targetmods, draggableData)
-
-  return chatContextData
-}
-
 function makeChatContextData(
   diceData: DiceData,
   modifiedDice: DiceData,
   targetmods: Modifier[],
   draggableData: DamageRollData[]
 ): ChatContextData {
-  // draggableData may contain "target" as either the name of the token, or its ID. Determine which it is.
-  const firstTargetId = draggableData[0]?.target
-  const firstTarget = canvas?.tokens?.get(firstTargetId ?? '')
+  const firstTargetData = draggableData[0]?.target
+  let firstTarget: Token | undefined = undefined
 
-  // Is firstTarget the ID of a token on the canvas?
-  const isFirstTargetIdValid = canvas?.tokens?.get(firstTargetId ?? '') != null
+  if (firstTargetData) {
+    firstTarget = canvas?.tokens?.get(firstTargetData.id ?? '')
+  }
 
-  const userTarget = isFirstTargetIdValid ? firstTarget : game.user?.targets.values().next().value
-
-  // Replace draggableData.target with the resolved userTarget.name if it was originally an ID.
-  if (isFirstTargetIdValid && userTarget?.name) draggableData[0].target = userTarget.name
+  const userTarget = firstTarget ?? game.user?.targets.values().next().value
 
   let damageType = diceData.damageType === 'dmg' ? '' : diceData.damageType
 
@@ -273,7 +298,7 @@ export function getDiceData(
 
   if (damageType === '' || damageType === null) damageType = 'dmg'
 
-  const min = damageType !== 'cr' || parsed.hasMinDamage ? 1 : 0
+  const min = damageType !== 'cr' ? 1 : 0
 
   const modifier = targetmods.reduce((sum, mod) => sum + mod.modint, 0)
 
@@ -300,7 +325,7 @@ export function getDiceData(
 export async function executeDamageRoll(
   actor: Actor.Implementation | null,
   diceData: DiceData,
-  tokenName: string,
+  tokenName: { name: string; id: string },
   targetmods: Modifier[],
   hitlocation: string | null
 ): Promise<DamageRollData> {
@@ -314,7 +339,7 @@ export async function executeDamageRoll(
 export function createDamageRollData(
   actor: Actor.Implementation | null,
   diceData: DiceData,
-  tokenName: string,
+  tokenName: { name: string; id: string },
   targetmods: Modifier[],
   hitlocation: string | null,
   roll: GurpsRoll
@@ -325,6 +350,8 @@ export function createDamageRollData(
 
   const loaded = roll.isLoaded
 
+  // B378: A negative modifier can’t reduce damage below 0 if the attack does crushing damage, or below 1 if it does
+  // any other type of damage.
   const b378 = rolledTotal < diceData.min
   const rollTotal = rolledTotal < diceData.min ? diceData.min : rolledTotal
 

@@ -243,6 +243,6 @@ export class SlamCalculatorApp extends HandlebarsApplicationMixin(ApplicationV2)
     _form: HTMLFormElement,
     _formData: FormDataExtended
   ): Promise<void> {
-    await calculateSlam(this.data)
+    calculateSlam(this.data)
   }
 }

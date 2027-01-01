@@ -26,7 +26,7 @@ export interface actionFuncParams {
   action: OtfAction | (OtfAction & CalcOnlyAction)
   actor: Actor.Implementation | null
   event: ActionFuncContext | null //toDo: this can have several custom attributes. Change to an custom interface
-  targets?: string[]
+  targets?: { name: string; id: string }[]
   originalOtf?: string
   calcOnly?: boolean
 }

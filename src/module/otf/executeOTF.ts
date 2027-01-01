@@ -7,7 +7,7 @@ export async function executeOTF(
   priv: boolean = false,
   event: ActionFuncContext | null = null,
   actor: Actor.Implementation | null = null,
-  targets?: string[]
+  targets?: { name: string; id: string }[]
 ) {
   if (!inputstring) return false
   inputstring = inputstring.trim()
@@ -40,20 +40,20 @@ export function performAction(
   action: (OtfAction & CalcOnlyAction) | null,
   actor: Actor.Implementation | null,
   event?: ActionFuncContext | null,
-  targets?: string[]
+  targets?: { name: string; id: string }[]
 ): { target: number; thing?: string }
 export function performAction(
   action: OtfAction | null,
   actor?: Actor.Implementation | null,
   event?: ActionFuncContext | null,
-  targets?: string[]
+  targets?: { name: string; id: string }[]
 ): Promise<boolean> | boolean
 
 export function performAction(
   action: OtfAction | (OtfAction & CalcOnlyAction) | null,
   actor: Actor.Implementation | null = null,
   event: ActionFuncContext | null = null,
-  targets: string[] = []
+  targets: { name: string; id: string }[] = []
 ): Promise<boolean> | { target: number; thing?: string } | boolean {
   if (!action || !(action.type in actionFuncs)) return false
 
@@ -86,16 +86,14 @@ export function performAction(
   }
 
   return (async () => {
-    let bestAction: OtfAction | null = action
-
     if (['attribute', 'skill-spell'].includes(action.type)) {
-      bestAction = await findBestActionInChain({ action, event, actor, targets, originalOtf })
+      action = await findBestActionInChain({ action, event, actor, targets, originalOtf })
     }
 
-    if (!bestAction) return false
+    if (!action) return false
 
-    const result = await actionFuncs[bestAction.type]({
-      action: bestAction,
+    const result = await actionFuncs[action.type]({
+      action,
       actor,
       event,
       targets,
@@ -124,11 +122,11 @@ export function allowOtfExec(options: {
   actorId: string
   command: string
   actorname: string
-  targets: [string, string][]
+  targets: { name: string; id: string }[]
 }) {
   options.targets.forEach(tuple => {
-    const tokenActor = game.canvas?.tokens?.get(tuple[1])?.actor
-    const tokenOwner = tuple[0] ? game.users?.get(tuple[0]) : game.user
+    const tokenActor = game.canvas?.tokens?.get(tuple.id)?.actor
+    const tokenOwner = tuple.name ? game.users?.get(tuple.name) : game.user
 
     if (tokenOwner?.isSelf && tokenActor?.isOwner) {
       setTimeout(async () => {
