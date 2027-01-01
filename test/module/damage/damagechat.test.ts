@@ -118,7 +118,7 @@ describe('DamageChat.getDiceData', () => {
         divisor: 0,
         adds1: -3,
         adds2: 0,
-        min: 1,
+        min: 0,
       },
     ],
     [
